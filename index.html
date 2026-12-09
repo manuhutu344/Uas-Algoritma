@@ -120,6 +120,16 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
   padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#1e1e2e;color:#e6e6ef;
   resize:vertical;white-space:pre;tab-size:4;-webkit-user-select:text;user-select:text}
 .codebox:focus{outline:none;border-color:var(--accent)}
+.runrow{display:flex;gap:10px;margin-top:10px;align-items:center}
+.runinput{flex:1;font-family:var(--mono);font-size:13px;padding:9px 11px;border:1.5px solid var(--line);
+  border-radius:8px;background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text}
+.runinput:focus{outline:none;border-color:var(--accent)}
+#runBtn{white-space:nowrap;padding:9px 18px;background:var(--ok)}
+#runBtn:hover{background:#17623d}
+.runout{margin-top:10px;background:#11151f;color:#9effa0;font-family:var(--mono);font-size:13px;
+  padding:12px 14px;border-radius:8px;white-space:pre-wrap;max-height:220px;overflow:auto;
+  -webkit-user-select:text;user-select:text}
+.runout.err{color:#ff9e9e}
 /* ---- PROCTOR / KAMERA ---- */
 #cam{position:fixed;bottom:14px;left:14px;width:180px;border-radius:10px;overflow:hidden;
   border:2px solid var(--accent);background:#000;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.35)}
@@ -173,6 +183,11 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
       <div class="soaltext" id="qtext"></div>
       <div class="contoh" id="qcontoh"></div>
       <textarea class="codebox" id="codebox" spellcheck="false" placeholder="Tulis kode C Anda di sini..."></textarea>
+      <div class="runrow">
+        <input id="runInput" class="runinput" placeholder="Input program (mis. 5 3) — kosongkan jika tidak perlu">
+        <button class="btn" id="runBtn">▶ Jalankan</button>
+      </div>
+      <pre class="runout" id="runOut" style="display:none"></pre>
       <div class="qactions">
         <label class="flag"><input type="checkbox" id="flagChk"> Ragu-ragu</label>
         <div>
@@ -358,10 +373,12 @@ const $=id=>document.getElementById(id);
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
 
 const JUMLAH_SOAL = 10;   // berapa soal yang muncul per peserta (diacak dari bank SOAL)
+let runInputs=[];
 function buildQuestions(){
   Q = shuffle(SOAL.map(x=>({...x}))).slice(0, JUMLAH_SOAL);
   answers = Q.map(()=>STARTER);
   flags = Q.map(()=>false);
+  runInputs = Q.map(()=>"");
 }
 function dijawab(i){ return answers[i] && answers[i].trim()!=="" && answers[i].trim()!==STARTER.trim(); }
 function updateProgress(){ const done=Q.filter((_,i)=>dijawab(i)).length; $("progress").textContent=`Terjawab ${done} / ${Q.length}`; }
@@ -552,6 +569,8 @@ function render(){
   $("qcontoh").textContent=item.contoh||"";
   $("qcontoh").style.display=item.contoh?"block":"none";
   $("codebox").value=answers[cur];
+  $("runInput").value=runInputs[cur]||"";
+  $("runOut").style.display="none"; $("runOut").textContent="";
   $("flagChk").checked=flags[cur];
   $("prevBtn").disabled=cur===0;
   $("nextBtn").disabled=cur===Q.length-1;
@@ -577,6 +596,17 @@ $("codebox").addEventListener("keydown",function(e){
     this.value=this.value.substring(0,s)+"    "+this.value.substring(en);
     this.selectionStart=this.selectionEnd=s+4; answers[cur]=this.value; }
 });
+$("runInput").addEventListener("input",function(){ runInputs[cur]=this.value; });
+$("runBtn").onclick=async function(){
+  const code=$("codebox").value, inp=$("runInput").value, out=$("runOut");
+  out.style.display="block"; out.className="runout"; out.textContent="Menjalankan…";
+  $("runBtn").disabled=true;
+  const r=await runCode(code, inp, 5000);
+  $("runBtn").disabled=false;
+  if(r && r.timeout){ out.className="runout err"; out.textContent="⏱ Waktu habis — periksa kemungkinan perulangan tak berujung."; }
+  else if(!r || !r.ok){ out.className="runout err"; out.textContent="⚠ Tidak dapat dijalankan"+(r&&r.err?(": "+r.err):"")+(r&&r.out?("\n\n"+r.out):""); }
+  else { out.className="runout"; out.textContent=(r.out&&r.out.length)?r.out:"(program selesai tanpa output)"; }
+};
 
 $("finishBtn").onclick=()=>{
   const kosong=answers.filter(a=>a===null).length;
