@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAS Algoritma & Pemrograman — Ujian Online</title>
+<meta name="claude:search" content="A CAT-style online final exam (UAS) for a C programming course, in Indonesian, with questions mapped to the course syllabus (RPS) week by week: algorithms, flowcharts, pseudocode, data types, operators, branching, loops, functions, recursion, arrays, sorting, searching. Students enter name and student ID, answer 30 multiple-choice questions under a countdown timer with a numbered navigator and a ragu-ragu flag, then get an auto-graded pass/fail score and answer review. Resembles the Indonesian CPNS CAT / SKD test, meant to run inside a lockdown exam browser.">
+<style>
+:root{
+  --accent:#1f5f7a; --accent-d:#174a60; --dark:#15303b; --ink:#23303a;
+  --muted:#5a6570; --line:#dcd7cc; --bg:#f4f1ea; --card:#ffffff; --tint:#e9f1f4;
+  --ok:#1f7a4d; --bad:#b23b3b; --warn:#c9792b;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif; --mono:'Consolas',monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#e8edf0; --muted:#9aa6ae; --line:#2c4350; --bg:#0f2029; --card:#15303b;
+  --tint:#1b3b49; --accent:#4a9ec2; --accent-d:#3d8aac;
+}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.5;
+  -webkit-user-select:none;user-select:none}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:8px;font-size:15px}
+.btn{background:var(--accent);color:#fff;padding:12px 22px;font-weight:600}
+.btn:hover{background:var(--accent-d)}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+.diamond{width:12px;height:12px;background:var(--accent);transform:rotate(45deg);display:inline-block;margin-right:8px}
+.topik{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--accent);
+  background:var(--tint);padding:3px 10px;border-radius:20px;text-transform:uppercase}
+#start .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:28px;max-width:620px;margin:40px auto;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+#start h1{font-size:24px;color:var(--accent);margin-bottom:4px}
+#start .sub{color:var(--muted);margin-bottom:20px;font-size:15px}
+.info{background:var(--tint);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:14px}
+.info div{margin:4px 0}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;
+  font-size:15px;background:var(--bg);color:var(--ink);-webkit-user-select:text;user-select:text}
+.field input:focus{outline:none;border-color:var(--accent)}
+.err{color:var(--bad);font-size:13px;margin-top:4px;min-height:16px}
+#exam .top{display:flex;justify-content:space-between;align-items:center;
+  background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;margin-bottom:14px}
+#exam .top .who{font-size:14px}
+#exam .top .who b{display:block;font-size:16px}
+#timer{font-family:var(--mono);font-size:22px;font-weight:700;background:rgba(255,255,255,.12);
+  padding:6px 16px;border-radius:8px}
+#timer.low{background:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.layout{display:grid;grid-template-columns:1fr 260px;gap:14px}
+@media (max-width:760px){.layout{grid-template-columns:1fr}.nav{order:-1}}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-height:360px;
+  display:flex;flex-direction:column}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.qnum{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.5px}
+.qtext{font-size:17px;font-weight:600;margin-bottom:6px}
+.qtext code,.opt code{font-family:var(--mono);background:var(--tint);padding:1px 6px;border-radius:4px;font-size:.92em}
+pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border-radius:8px;
+  font-size:14px;margin:12px 0;overflow-x:auto;-webkit-user-select:text;user-select:text}
+.opts{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;border:1.5px solid var(--line);
+  border-radius:10px;background:var(--bg);transition:.15s;font-size:15px}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--tint)}
+.opt .lab{flex:none;width:26px;height:26px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.opt.sel .lab{background:var(--accent);color:#fff;border-color:var(--accent)}
+.qactions{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.flag{font-size:14px;color:var(--warn);display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.flag input{width:16px;height:16px;accent-color:var(--warn)}
+.nav{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;height:fit-content}
+.nav h3{font-size:14px;margin-bottom:12px;display:flex;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.cell{aspect-ratio:1;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);
+  font-weight:700;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center;position:relative}
+.cell.done{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cell.flagged{border-color:var(--warn);border-width:2px}
+.cell.flagged::after{content:"";position:absolute;top:-4px;right:-4px;width:9px;height:9px;
+  background:var(--warn);border-radius:50%}
+.cell.cur{outline:3px solid var(--accent);outline-offset:1px}
+.legend{font-size:12px;color:var(--muted);line-height:1.9}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.progress{font-size:13px;color:var(--muted);margin-bottom:12px;text-align:center}
+#result .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px;max-width:720px;margin:20px auto}
+.scorebox{text-align:center;padding:22px;border-radius:14px;margin-bottom:22px}
+.scorebox.pass{background:rgba(31,122,77,.12)}
+.scorebox.fail{background:rgba(178,59,59,.12)}
+.scorebox .num{font-size:56px;font-weight:800;line-height:1}
+.scorebox.pass .num{color:var(--ok)} .scorebox.fail .num{color:var(--bad)}
+.scorebox .verdict{font-size:20px;font-weight:700;margin-top:6px}
+.scorebox.pass .verdict{color:var(--ok)} .scorebox.fail .verdict{color:var(--bad)}
+.stats{display:flex;gap:12px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+.stat{background:var(--tint);border-radius:10px;padding:12px 20px;text-align:center;min-width:110px}
+.stat .v{font-size:24px;font-weight:700} .stat .k{font-size:13px;color:var(--muted)}
+.review{margin-top:10px}
+.rev{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.rev .rq{font-weight:600;margin-bottom:8px}
+.rev .ra{font-size:14px;margin:3px 0;padding-left:4px}
+.rev .ra.correct{color:var(--ok);font-weight:600}
+.rev .ra.wrong{color:var(--bad)}
+.rev .tag{float:right;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px}
+.rev .tag.c{background:rgba(31,122,77,.15);color:var(--ok)}
+.rev .tag.w{background:rgba(178,59,59,.15);color:var(--bad)}
+.rev .tag.n{background:var(--line);color:var(--muted)}
+.rev .rtopik{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal .box{background:var(--card);border-radius:14px;padding:26px;max-width:420px;text-align:center}
+.modal h3{margin-bottom:10px;color:var(--ink)}
+.modal p{color:var(--muted);margin-bottom:20px;font-size:15px}
+.modal .row{display:flex;gap:10px;justify-content:center}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+
+<section id="start"><div class="wrap"><div class="card">
+  <h1>Ujian Akhir Semester (UAS)</h1>
+  <div class="sub">Algoritma dan Pemrograman — Bahasa C</div>
+  <div class="info">
+    <div>📝 Jumlah soal: <b>30 pilihan ganda</b> (sesuai materi RPS)</div>
+    <div>⏱️ Waktu pengerjaan: <b>40 menit</b></div>
+    <div>✅ Nilai kelulusan: <b>60</b> (skala 0–100)</div>
+    <div>🔒 Jawaban otomatis dikumpulkan saat waktu habis</div>
+  </div>
+  <div class="field">
+    <label for="nama">Nama Lengkap</label>
+    <input id="nama" type="text" placeholder="Masukkan nama lengkap" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="nim">NIM</label>
+    <input id="nim" type="text" placeholder="Masukkan NIM" autocomplete="off">
+    <div class="err" id="startErr"></div>
+  </div>
+  <button class="btn" style="width:100%" id="startBtn">Mulai Ujian</button>
+</div></div></section>
+
+<section id="exam" class="hidden"><div class="wrap">
+  <div class="top">
+    <div class="who"><span>Peserta</span><b id="whoName">—</b></div>
+    <div id="timer">40:00</div>
+  </div>
+  <div class="layout">
+    <div class="qcard">
+      <div class="qhead">
+        <div class="qnum" id="qnum">SOAL 1 DARI 30</div>
+        <span class="topik" id="qtopik"></span>
+      </div>
+      <div class="qtext" id="qtext"></div>
+      <div id="qcode"></div>
+      <div class="opts" id="opts"></div>
+      <div class="qactions">
+        <label class="flag"><input type="checkbox" id="flagChk"> Ragu-ragu</label>
+        <div>
+          <button class="btn ghost" id="prevBtn">‹ Sebelumnya</button>
+          <button class="btn" id="nextBtn">Berikutnya ›</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <h3><span class="diamond"></span>Navigasi Soal</h3>
+      <div class="progress" id="progress">Terjawab 0 / 30</div>
+      <div class="grid" id="grid"></div>
+      <div class="legend">
+        <div><span style="background:var(--accent)"></span>Sudah dijawab</div>
+        <div><span style="background:var(--bg);border:1.5px solid var(--line)"></span>Belum dijawab</div>
+        <div><span style="background:var(--warn)"></span>Ditandai ragu-ragu</div>
+      </div>
+      <button class="btn" style="width:100%;margin-top:16px;background:var(--ok)" id="finishBtn">Selesai & Kumpulkan</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="result" class="hidden"><div class="wrap"><div class="card">
+  <h1 style="color:var(--accent);margin-bottom:4px">Hasil Ujian</h1>
+  <div class="sub" id="resWho" style="color:var(--muted);margin-bottom:20px"></div>
+  <div class="scorebox" id="scorebox">
+    <div class="num" id="scoreNum">0</div>
+    <div class="verdict" id="verdict">—</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v" style="color:var(--ok)" id="cBenar">0</div><div class="k">Benar</div></div>
+    <div class="stat"><div class="v" style="color:var(--bad)" id="cSalah">0</div><div class="k">Salah</div></div>
+    <div class="stat"><div class="v" id="cKosong">0</div><div class="k">Kosong</div></div>
+  </div>
+  <div id="resSent" style="text-align:center;font-size:14px;margin-bottom:18px"></div>
+  <h3 style="margin:10px 0 12px"><span class="diamond"></span>Pembahasan Jawaban</h3>
+  <div class="review" id="review"></div>
+  <button class="btn ghost" style="width:100%;margin-top:16px" id="restartBtn">Tutup / Ulangi</button>
+</div></div></section>
+
+<div class="modal hidden" id="modal"><div class="box">
+  <h3 id="mTitle"></h3><p id="mMsg"></p>
+  <div class="row" id="mRow"></div>
+</div></div>
+
+<script>
+// ---------- BANK SOAL (dipetakan ke RPS per pertemuan) ----------
+// t = topik/pertemuan ; o = opsi ; a = indeks jawaban benar (sebelum diacak)
+const BANK = [
+ {t:"P1 · Pengantar Algoritma",q:"Algoritma adalah...",o:["Bahasa pemrograman tingkat tinggi","Urutan langkah-langkah logis untuk menyelesaikan masalah","Perangkat keras komputer","Salah satu tipe data"],a:1},
+ {t:"P1 · Pengantar Algoritma",q:"Salah satu ciri algoritma yang baik adalah...",o:["Berjalan tanpa pernah berhenti","Langkahnya boleh ambigu","Memiliki titik awal dan akhir yang jelas","Tidak menghasilkan keluaran"],a:2},
+ {t:"P2 · Flowchart",q:"Dalam flowchart, simbol belah ketupat digunakan untuk...",o:["Proses perhitungan","Input / Output","Percabangan / keputusan","Mulai dan selesai"],a:2},
+ {t:"P2 · Flowchart",q:"Simbol jajar genjang (parallelogram) pada flowchart melambangkan...",o:["Input / Output","Keputusan","Proses","Konektor"],a:0},
+ {t:"P2 · Flowchart",q:"Simbol oval (terminator) pada flowchart menandakan...",o:["Proses","Keputusan","Mulai atau Selesai","Input data"],a:2},
+ {t:"P3 · Pseudocode",q:"Pseudocode adalah cara menuliskan algoritma menggunakan...",o:["Sintaks bahasa C yang lengkap","Bahasa yang mudah dipahami manusia dan tidak terikat satu bahasa pemrograman","Gambar simbol-simbol","Kode mesin biner"],a:1},
+ {t:"P3 · Pseudocode",q:"Dibandingkan flowchart, bentuk pseudocode berupa...",o:["Gambar/diagram bersimbol","Tulisan/teks baris per baris","Tabel angka","Rangkaian kabel"],a:1},
+ {t:"P4 · Tipe Data & Operator",q:"Tipe data yang tepat untuk menyimpan nilai 3.14 adalah...",o:["int","char","float","bool"],a:2},
+ {t:"P4 · Tipe Data & Operator",q:"Format specifier untuk mencetak bilangan bulat (int) dengan printf adalah...",o:["%c","%f","%d","%s"],a:2},
+ {t:"P4 · Tipe Data & Operator",q:"Hasil dari operasi 7 % 3 adalah...",o:["2","1","3","0"],a:1},
+ {t:"P4 · Struktur Program C",q:"Baris #include <stdio.h> berguna untuk...",o:["Menghentikan program","Menyertakan pustaka input/output standar (printf, scanf)","Mendeklarasikan variabel","Memberi komentar"],a:1},
+ {t:"P4 · Input/Output",q:"Perintah yang benar untuk membaca input bilangan bulat ke variabel x adalah...",o:["scanf(\"%d\", x);","scanf(\"%d\", &x);","printf(\"%d\", &x);","scanf(\"%f\", x);"],a:1},
+ {t:"P5 · Percabangan",q:"Operator untuk membandingkan apakah dua nilai sama adalah...",o:["=","==","!=",">="],a:1},
+ {t:"P5 · Percabangan",q:"CODE::int a = 5;\nif (a > 3) printf(\"A\");\nelse printf(\"B\");::Keluaran program di atas adalah...",o:["A","B","AB","Tidak ada keluaran"],a:0},
+ {t:"P6 · Percabangan (switch)",q:"Pada pernyataan switch-case, kata kunci yang mencegah lanjut ke case berikutnya adalah...",o:["continue","return","break","exit"],a:2},
+ {t:"P7 · Perulangan",q:"Perulangan yang pasti dijalankan minimal satu kali adalah...",o:["for","while","do-while","if"],a:2},
+ {t:"P7 · Perulangan",q:"CODE::for (int i = 0; i < 4; i++)\n    printf(\"Hi\");::Berapa kali kata \"Hi\" dicetak?",o:["3 kali","4 kali","5 kali","Tidak dicetak"],a:1},
+ {t:"P7 · Perulangan Bersarang",q:"Loop luar i<3 dan loop dalam j<2. Badan loop dalam dijalankan sebanyak...",o:["5 kali","6 kali","3 kali","2 kali"],a:1},
+ {t:"P9 · Fungsi",q:"Fungsi yang mengembalikan nilai bilangan bulat dideklarasikan dengan tipe...",o:["void","int","float","char"],a:1},
+ {t:"P9 · Fungsi",q:"Fungsi dengan tipe void berarti...",o:["Mengembalikan bilangan bulat","Tidak mengembalikan nilai","Selalu menimbulkan error","Mengembalikan bilangan desimal"],a:1},
+ {t:"P9 · Fungsi",q:"Variabel yang dideklarasikan di dalam sebuah fungsi dan hanya dikenali di fungsi itu disebut variabel...",o:["global","lokal","statis","publik"],a:1},
+ {t:"P10 · Rekursi",q:"Pada fungsi rekursif, bagian yang menghentikan pemanggilan berulang disebut...",o:["kondisi dasar (base case)","perulangan","parameter","return ganda"],a:0},
+ {t:"P10 · Rekursi",q:"Nilai dari faktorial(4) = 4 × 3 × 2 × 1 adalah...",o:["12","24","16","10"],a:1},
+ {t:"P11 · Array 1D",q:"Indeks elemen pertama pada array di bahasa C adalah...",o:["1","0","-1","Tergantung ukuran array"],a:1},
+ {t:"P11 · Array 1D",q:"Diberikan int a[5]; Indeks yang valid untuk array tersebut adalah...",o:["0 sampai 5","1 sampai 5","0 sampai 4","1 sampai 4"],a:2},
+ {t:"P12 · Array 2D",q:"Array dua dimensi int m[2][3]; dapat menyimpan berapa elemen?",o:["5","6","23","9"],a:1},
+ {t:"P12 · Array 2D",q:"Operasi transpose pada matriks berarti...",o:["Menjumlahkan dua matriks","Menukar baris menjadi kolom","Mengurutkan elemen","Mencari elemen terbesar"],a:1},
+ {t:"P13 · Sorting",q:"Algoritma sorting yang membandingkan dan menukar elemen bersebelahan adalah...",o:["Bubble Sort","Binary Search","Linear Search","Insertion ke tengah"],a:0},
+ {t:"P13 · Sorting",q:"Ketiga algoritma Bubble, Selection, dan Insertion Sort memiliki kompleksitas waktu...",o:["O(1)","O(log n)","O(n)","O(n²)"],a:3},
+ {t:"P14 · Searching",q:"Syarat utama agar Binary Search dapat digunakan adalah...",o:["data harus acak","data harus sudah terurut","jumlah data harus genap","data harus sedikit"],a:1}
+];
+const PASS=60, DURATION=40*60, LETTERS=["A","B","C","D"];
+
+// ====== DAFTAR PESERTA (LOGIN) ======
+// Hanya nama + NIM yang terdaftar di sini yang boleh masuk.
+// Tambahkan mahasiswa lain dengan menyalin satu baris {nama:"...", nim:"..."}.
+const PESERTA = [
+  {nama:"Fernando", nim:"201765010"}
+  // ,{nama:"Nama Mahasiswa", nim:"NIM"}
+];
+function norm(s){return s.trim().replace(/\s+/g," ").toLowerCase();}
+function cariPeserta(nama,nim){
+  return PESERTA.find(p => p.nim===nim.trim() && norm(p.nama)===norm(nama)) || null;
+}
+
+// ====== PENGUMPULAN NILAI OTOMATIS ======
+// Tempel URL Web App Google Apps Script Anda di antara tanda kutip di bawah.
+// Jika dibiarkan kosong, nilai hanya tampil di layar (tidak dikirim).
+const SHEET_URL = "";
+
+function sendResult(data){
+  if(!SHEET_URL) return false;
+  try{
+    fetch(SHEET_URL,{method:"POST",mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(data)});
+    return true;
+  }catch(e){return false;}
+}
+
+let Q=[], answers=[], flags=[], cur=0, timeLeft=DURATION, timerId=null, finished=false;
+const $=id=>document.getElementById(id);
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function buildQuestions(){
+  Q = shuffle(BANK.map(x=>({...x}))).map(item=>{
+    const correctText = item.o[item.a];
+    const opts = shuffle([...item.o]);
+    let qt=item.q, code=null;
+    if(qt.startsWith("CODE::")){const p=qt.slice(6).split("::");code=p[0];qt=p[1];}
+    return {q:qt, code, topik:item.t, opts, correct:opts.indexOf(correctText)};
+  });
+  answers = Q.map(()=>null);
+  flags = Q.map(()=>false);
+}
+
+$("startBtn").onclick=()=>{
+  const nama=$("nama").value.trim(), nim=$("nim").value.trim();
+  if(!nama||!nim){$("startErr").textContent="Nama dan NIM wajib diisi.";return;}
+  const p=cariPeserta(nama,nim);
+  if(!p){$("startErr").textContent="Nama atau NIM tidak terdaftar. Hubungi pengawas ujian.";return;}
+  buildQuestions();
+  $("whoName").textContent=p.nama+"  ·  "+p.nim;
+  window._peserta={nama:p.nama,nim:p.nim};
+  $("start").classList.add("hidden");
+  $("exam").classList.remove("hidden");
+  buildGrid(); render(); startTimer();
+  tryFullscreen();
+};
+function tryFullscreen(){const el=document.documentElement;if(el.requestFullscreen){el.requestFullscreen().catch(()=>{});}}
+
+function startTimer(){timerId=setInterval(()=>{
+  timeLeft--;
+  const m=String(Math.floor(timeLeft/60)).padStart(2,"0");
+  const s=String(timeLeft%60).padStart(2,"0");
+  $("timer").textContent=m+":"+s;
+  if(timeLeft<=60)$("timer").classList.add("low");
+  if(timeLeft<=0){clearInterval(timerId);submit(true);}
+},1000);}
+
+function render(){
+  const item=Q[cur];
+  $("qnum").textContent=`SOAL ${cur+1} DARI ${Q.length}`;
+  $("qtopik").textContent=item.topik;
+  $("qtext").textContent=item.q;
+  $("qcode").innerHTML = item.code ? `<pre class="code">${esc(item.code)}</pre>` : "";
+  const box=$("opts");box.innerHTML="";
+  item.opts.forEach((opt,i)=>{
+    const d=document.createElement("div");
+    d.className="opt"+(answers[cur]===i?" sel":"");
+    d.innerHTML=`<span class="lab">${LETTERS[i]}</span><span>${esc(opt)}</span>`;
+    d.onclick=()=>{answers[cur]=i;render();buildGrid();};
+    box.appendChild(d);
+  });
+  $("flagChk").checked=flags[cur];
+  $("prevBtn").disabled=cur===0;
+  $("nextBtn").disabled=cur===Q.length-1;
+  const done=answers.filter(a=>a!==null).length;
+  $("progress").textContent=`Terjawab ${done} / ${Q.length}`;
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function buildGrid(){
+  const g=$("grid");g.innerHTML="";
+  Q.forEach((_,i)=>{
+    const c=document.createElement("div");
+    c.className="cell"+(answers[i]!==null?" done":"")+(flags[i]?" flagged":"")+(i===cur?" cur":"");
+    c.textContent=i+1;
+    c.onclick=()=>{cur=i;render();buildGrid();};
+    g.appendChild(c);
+  });
+}
+$("prevBtn").onclick=()=>{if(cur>0){cur--;render();buildGrid();}};
+$("nextBtn").onclick=()=>{if(cur<Q.length-1){cur++;render();buildGrid();}};
+$("flagChk").onchange=e=>{flags[cur]=e.target.checked;buildGrid();};
+
+$("finishBtn").onclick=()=>{
+  const kosong=answers.filter(a=>a===null).length;
+  const msg=kosong>0?`Masih ada ${kosong} soal yang belum dijawab. Yakin ingin mengumpulkan?`:"Yakin ingin mengumpulkan jawaban dan mengakhiri ujian?";
+  showModal("Kumpulkan Jawaban?",msg,[
+    {t:"Batal",cls:"ghost",fn:hideModal},
+    {t:"Ya, Kumpulkan",cls:"",fn:()=>{hideModal();submit(false);}}
+  ]);
+};
+function submit(auto){
+  if(finished)return;finished=true;
+  clearInterval(timerId);
+  let benar=0,salah=0,kosong=0;
+  Q.forEach((item,i)=>{
+    if(answers[i]===null)kosong++;
+    else if(answers[i]===item.correct)benar++;
+    else salah++;
+  });
+  const nilai=Math.round(benar/Q.length*100);
+  const lulus=nilai>=PASS;
+  $("exam").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  $("resWho").textContent=`${window._peserta.nama} · ${window._peserta.nim}`+(auto?"  (waktu habis — otomatis dikumpulkan)":"");
+  $("scoreNum").textContent=nilai;
+  $("scorebox").className="scorebox "+(lulus?"pass":"fail");
+  $("verdict").textContent=lulus?"LULUS":"TIDAK LULUS";
+  $("cBenar").textContent=benar;$("cSalah").textContent=salah;$("cKosong").textContent=kosong;
+  // kirim nilai ke Google Sheet
+  const sent=sendResult({nama:window._peserta.nama,nim:window._peserta.nim,
+    nilai:nilai,benar:benar,salah:salah,kosong:kosong,
+    waktu:new Date().toLocaleString("id-ID")});
+  if(SHEET_URL){
+    $("resSent").innerHTML = sent
+      ? '<span style="color:var(--ok)">✓ Nilai telah dikirim ke dosen.</span>'
+      : '<span style="color:var(--warn)">Nilai gagal dikirim — laporkan ke pengawas.</span>';
+  }
+  const r=$("review");r.innerHTML="";
+  Q.forEach((item,i)=>{
+    const chosen=answers[i];
+    const tag=chosen===null?`<span class="tag n">Kosong</span>`:(chosen===item.correct?`<span class="tag c">Benar</span>`:`<span class="tag w">Salah</span>`);
+    let html=`<div class="rev"><div class="rq">${tag}${i+1}. ${esc(item.q)}</div><div class="rtopik">${esc(item.topik)}</div>`;
+    if(item.code)html+=`<pre class="code">${esc(item.code)}</pre>`;
+    item.opts.forEach((opt,j)=>{
+      let cls="ra";let mark="";
+      if(j===item.correct){cls+=" correct";mark=" ✓ (jawaban benar)";}
+      else if(j===chosen){cls+=" wrong";mark=" ✗ (jawaban Anda)";}
+      html+=`<div class="${cls}">${LETTERS[j]}. ${esc(opt)}${mark}</div>`;
+    });
+    html+=`</div>`;r.innerHTML+=html;
+  });
+  window.scrollTo(0,0);
+}
+$("restartBtn").onclick=()=>location.reload();
+
+function showModal(title,msg,btns){
+  $("mTitle").textContent=title;$("mMsg").textContent=msg;
+  const row=$("mRow");row.innerHTML="";
+  btns.forEach(b=>{const el=document.createElement("button");el.className="btn "+b.cls;el.textContent=b.t;el.onclick=b.fn;row.appendChild(el);});
+  $("modal").classList.remove("hidden");
+}
+function hideModal(){$("modal").classList.add("hidden");}
+
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("copy",e=>{if(!finished)e.preventDefault();});
+window.addEventListener("beforeunload",e=>{if($("exam").classList.contains("hidden")||finished)return;e.preventDefault();e.returnValue="";});
+</script>
+<div class="foot">UAS Algoritma &amp; Pemrograman · soal mengacu RPS · dibuka melalui exam browser</div>
+</body>
+</html>
