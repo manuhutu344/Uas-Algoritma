@@ -141,8 +141,8 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
   <h1>Ujian Akhir Semester (UAS)</h1>
   <div class="sub">Algoritma dan Pemrograman — Bahasa C</div>
   <div class="info">
-    <div>💻 Jumlah soal: <b>5 soal pemrograman (C)</b> — tulis kode pada kotak jawaban</div>
-    <div>⏱️ Waktu pengerjaan: <b>60 menit</b></div>
+    <div>💻 Jumlah soal: <b>40 soal pemrograman (C)</b> — tulis kode pada kotak jawaban</div>
+    <div>⏱️ Waktu pengerjaan: <b>120 menit</b></div>
     <div>📋 Penilaian: <b>oleh dosen</b> setelah ujian</div>
     <div>🔒 Jawaban otomatis dikumpulkan saat waktu habis</div>
     <div>📷 Kamera pengawas wajib aktif selama ujian</div>
@@ -162,7 +162,7 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
 <section id="exam" class="hidden"><div class="wrap">
   <div class="top">
     <div class="who"><span>Peserta</span><b id="whoName">—</b></div>
-    <div id="timer">40:00</div>
+    <div id="timer">120:00</div>
   </div>
   <div class="layout">
     <div class="qcard">
@@ -234,16 +234,51 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js"></script>
 <script>
-// ---------- SOAL CODING (mengacu materi RPS) ----------
+// ---------- SOAL CODING (40 soal, mengacu materi RPS) ----------
 const STARTER = "#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}";
 const SOAL = [
- {t:"Dasar & Input/Output", q:"Tulis program C yang membaca panjang dan lebar sebuah persegi panjang (bilangan bulat), lalu menampilkan LUAS dan KELILING-nya.", contoh:"Contoh:\nInput : 5 3\nOutput: Luas = 15, Keliling = 16"},
- {t:"Percabangan", q:"Tulis program C yang membaca sebuah bilangan bulat, lalu menampilkan apakah bilangan tersebut GANJIL atau GENAP.", contoh:"Contoh:\nInput : 7\nOutput: Ganjil"},
- {t:"Perulangan", q:"Tulis program C yang membaca sebuah bilangan bulat n, lalu menampilkan JUMLAH semua bilangan dari 1 sampai n.", contoh:"Contoh:\nInput : 5\nOutput: Jumlah = 15   (1+2+3+4+5)"},
- {t:"Fungsi / Rekursi", q:"Tulis program C yang menghitung FAKTORIAL dari sebuah bilangan n menggunakan sebuah fungsi.", contoh:"Contoh:\nInput : 4\nOutput: 24   (4 x 3 x 2 x 1)"},
- {t:"Array & Searching", q:"Tulis program C yang menyimpan 5 bilangan dalam sebuah array, lalu menampilkan nilai TERBESAR dari array tersebut.", contoh:"Contoh:\nArray : 3 9 1 7 5\nOutput: Terbesar = 9"}
+ {t:"Dasar & I/O", q:"Tulis program C yang membaca panjang dan lebar persegi panjang (bilangan bulat), lalu menampilkan LUAS dan KELILING-nya.", contoh:"Input : 5 3\nOutput: Luas = 15, Keliling = 16"},
+ {t:"Dasar & I/O", q:"Tulis program C yang membaca suhu dalam Celsius lalu mengubahnya ke Fahrenheit. Rumus: F = C * 9/5 + 32.", contoh:"Input : 30\nOutput: 86"},
+ {t:"Dasar & I/O", q:"Tulis program C yang membaca 3 bilangan lalu menampilkan RATA-RATA-nya.", contoh:"Input : 4 5 9\nOutput: Rata-rata = 6"},
+ {t:"Dasar & I/O", q:"Tulis program C yang menukar (swap) nilai dua variabel a dan b, lalu menampilkannya setelah ditukar.", contoh:"Input : a=3 b=8\nOutput: a=8 b=3"},
+ {t:"Dasar & I/O", q:"Tulis program C yang membaca jari-jari lingkaran lalu menampilkan luasnya. Gunakan 3.14 sebagai nilai pi (Luas = pi*r*r).", contoh:"Input : 7\nOutput: 153.86"},
+ {t:"Operator", q:"Tulis program C yang membaca dua bilangan bulat, lalu menampilkan HASIL BAGI dan SISA BAGI-nya.", contoh:"Input : 17 5\nOutput: Hasil = 3, Sisa = 2"},
+ {t:"Operator", q:"Tulis program C yang membaca harga barang, lalu menampilkan harga setelah DISKON 10%.", contoh:"Input : 20000\nOutput: 18000"},
+ {t:"Operator", q:"Tulis program C yang membaca alas dan tinggi segitiga, lalu menampilkan LUAS-nya (Luas = 0.5 * alas * tinggi).", contoh:"Input : 6 4\nOutput: 12"},
+ {t:"Percabangan", q:"Tulis program C yang membaca sebuah bilangan bulat, lalu menampilkan apakah bilangan tersebut GANJIL atau GENAP.", contoh:"Input : 7\nOutput: Ganjil"},
+ {t:"Percabangan", q:"Tulis program C yang membaca sebuah bilangan, lalu menampilkan apakah bilangan tersebut POSITIF, NEGATIF, atau NOL.", contoh:"Input : -4\nOutput: Negatif"},
+ {t:"Percabangan", q:"Tulis program C yang membaca 3 bilangan, lalu menampilkan bilangan TERBESAR di antara ketiganya.", contoh:"Input : 4 9 6\nOutput: Terbesar = 9"},
+ {t:"Percabangan", q:"Tulis program C yang membaca nilai (0-100), lalu menampilkan GRADE: A(>=80), B(>=70), C(>=60), D(<60).", contoh:"Input : 75\nOutput: B"},
+ {t:"Percabangan", q:"Tulis program C yang membaca sebuah tahun, lalu menampilkan apakah tahun tersebut KABISAT atau bukan. (Kabisat: habis dibagi 4, kecuali abad yang tidak habis dibagi 400).", contoh:"Input : 2024\nOutput: Kabisat"},
+ {t:"Percabangan", q:"Tulis program C yang membaca nilai mahasiswa, lalu menampilkan LULUS jika nilai >= 60 dan TIDAK LULUS jika kurang.", contoh:"Input : 55\nOutput: Tidak Lulus"},
+ {t:"Percabangan (switch)", q:"Tulis program C yang membaca angka 1-7 lalu menampilkan NAMA HARI (1=Senin ... 7=Minggu) menggunakan switch-case.", contoh:"Input : 3\nOutput: Rabu"},
+ {t:"Percabangan (switch)", q:"Tulis program C kalkulator sederhana: membaca dua bilangan dan satu operator (+ - * /), lalu menampilkan hasilnya menggunakan switch-case.", contoh:"Input : 6 + 4\nOutput: 10"},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan bilangan 1 sampai n (satu baris, dipisah spasi).", contoh:"Input : 5\nOutput: 1 2 3 4 5"},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan JUMLAH semua bilangan dari 1 sampai n.", contoh:"Input : 5\nOutput: 15"},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan semua bilangan GENAP dari 1 sampai n.", contoh:"Input : 10\nOutput: 2 4 6 8 10"},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan TABEL PERKALIAN n dari 1 sampai 10.", contoh:"Input : 3\nOutput: 3 6 9 ... 30"},
+ {t:"Perulangan", q:"Tulis program C yang menghitung FAKTORIAL dari n menggunakan perulangan (bukan rekursi).", contoh:"Input : 5\nOutput: 120"},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan bilangan dari n menurun sampai 1.", contoh:"Input : 5\nOutput: 5 4 3 2 1"},
+ {t:"Perulangan", q:"Tulis program C yang membaca sebuah bilangan, lalu menghitung JUMLAH digit-digitnya.", contoh:"Input : 1234\nOutput: 10   (1+2+3+4)"},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menghitung BERAPA BANYAK bilangan genap dari 1 sampai n.", contoh:"Input : 10\nOutput: 5"},
+ {t:"Perulangan Bersarang", q:"Tulis program C yang membaca n, lalu menampilkan segitiga bintang (*) sebanyak n baris (baris ke-i berisi i bintang).", contoh:"Input : 3\nOutput:\n*\n**\n***"},
+ {t:"Perulangan Bersarang", q:"Tulis program C yang membaca n, lalu menampilkan matriks angka n x n yang semua selnya berisi angka baris-nya.", contoh:"Input : 3\nOutput:\n1 1 1\n2 2 2\n3 3 3"},
+ {t:"Fungsi", q:"Tulis program C dengan sebuah FUNGSI luasPersegi(int s) yang mengembalikan luas persegi, lalu panggil dari main.", contoh:"Input : 4\nOutput: 16"},
+ {t:"Fungsi", q:"Tulis program C dengan FUNGSI pangkat(int a, int b) yang mengembalikan a pangkat b, lalu tampilkan hasilnya.", contoh:"Input : 2 3\nOutput: 8"},
+ {t:"Fungsi", q:"Tulis program C dengan FUNGSI yang menentukan apakah sebuah bilangan PRIMA atau bukan.", contoh:"Input : 7\nOutput: Prima"},
+ {t:"Fungsi", q:"Tulis program C dengan FUNGSI maksimum(int a, int b) yang mengembalikan nilai terbesar dari dua bilangan.", contoh:"Input : 5 9\nOutput: 9"},
+ {t:"Rekursi", q:"Tulis program C yang menghitung FAKTORIAL dari n menggunakan fungsi REKURSIF.", contoh:"Input : 4\nOutput: 24"},
+ {t:"Rekursi", q:"Tulis program C yang menampilkan bilangan FIBONACCI ke-n menggunakan rekursi (F0=0, F1=1).", contoh:"Input : 7\nOutput: 13"},
+ {t:"Rekursi", q:"Tulis program C yang menghitung JUMLAH 1 sampai n menggunakan fungsi REKURSIF.", contoh:"Input : 5\nOutput: 15"},
+ {t:"Rekursi", q:"Tulis program C yang menghitung a pangkat b menggunakan fungsi REKURSIF.", contoh:"Input : 2 4\nOutput: 16"},
+ {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkan nilai TERBESAR-nya.", contoh:"Array : 3 9 1 7 5\nOutput: 9"},
+ {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkan JUMLAH dan RATA-RATA-nya.", contoh:"Array : 2 4 6 8 10\nOutput: Jumlah=30, Rata-rata=6"},
+ {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkannya dalam urutan TERBALIK.", contoh:"Array : 1 2 3 4 5\nOutput: 5 4 3 2 1"},
+ {t:"Array & Searching", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu MENCARI sebuah nilai (Linear Search) dan menampilkan indeksnya (atau 'tidak ada').", contoh:"Array : 4 8 15 16 23, cari 15\nOutput: Ditemukan di indeks 2"},
+ {t:"Array 2D", q:"Tulis program C yang menyimpan matriks 2x3, lalu menampilkan TRANSPOSE-nya (menjadi 3x2).", contoh:"Input : {{1,2,3},{4,5,6}}\nOutput:\n1 4\n2 5\n3 6"},
+ {t:"Sorting", q:"Tulis program C yang mengurutkan 5 bilangan dalam array dari KECIL ke BESAR (Bubble/Selection Sort).", contoh:"Array : 5 2 8 1 9\nOutput: 1 2 5 8 9"}
 ];
-const DURATION=60*60;
+const DURATION=120*60;
 
 // ====== DAFTAR PESERTA (LOGIN) ======
 // Hanya nama + NIM yang terdaftar di sini yang boleh masuk.
