@@ -342,13 +342,14 @@ async function aktifkanProctor(cb){
     cb(false,"Kamera wajib aktif untuk mengikuti ujian. Izinkan akses kamera, lalu klik Mulai lagi.");return;
   }
   $("camVideo").srcObject=PROCTOR.stream;
-  if(typeof cocoSsd==="undefined"||typeof blazeface==="undefined"){ matikanStream(); cb(false,"Pengawas kamera gagal dimuat. Periksa koneksi internet lalu coba lagi.");return; }
-  try{
-    if(!PROCTOR.model) PROCTOR.model=await cocoSsd.load();
-    if(!PROCTOR.face) PROCTOR.face=await blazeface.load();
-  }catch(e){ matikanStream(); cb(false,"Pengawas kamera gagal dimuat. Periksa koneksi internet lalu coba lagi.");return; }
+  await loadModels();
+  if(!PROCTOR.model && !PROCTOR.face){ await new Promise(r=>setTimeout(r,1500)); await loadModels(); }
   PROCTOR.stream.getVideoTracks().forEach(tr=>{tr.onended=kameraMati;});
-  cb(true);
+  cb(true);   // kamera aktif -> ujian boleh mulai; deteksi AI jalan sesuai model yang berhasil dimuat
+}
+async function loadModels(){
+  try{ if(!PROCTOR.model && typeof cocoSsd!=="undefined") PROCTOR.model=await cocoSsd.load(); }catch(e){}
+  try{ if(!PROCTOR.face  && typeof blazeface!=="undefined") PROCTOR.face=await blazeface.load(); }catch(e){}
 }
 
 async function detectLoop(){
@@ -357,22 +358,26 @@ async function detectLoop(){
   var kameraHidup = PROCTOR.stream && PROCTOR.stream.active && v && v.readyState>=2;
   if(!kameraHidup){ showBlock("kamera"); setCamStatus("Kamera mati","bad"); laporPelanggaran("Kamera pengawas dimatikan"); setTimeout(detectLoop,1500); return; }
   try{
-    var preds=await PROCTOR.model.detect(v);
-    var persons=preds.filter(p=>p.class==="person"&&p.score>0.45);
-    var phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.28);
-    var faces=await PROCTOR.face.estimateFaces(v,false);
-
-    // analisa wajah
+    var persons=[], phones=[];
+    if(PROCTOR.model){
+      var preds=await PROCTOR.model.detect(v);
+      persons=preds.filter(p=>p.class==="person"&&p.score>0.45);
+      phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.28);
+    }
+    // analisa wajah (jika model wajah termuat)
     var noFace=false, menoleh=false;
-    if(!faces || faces.length===0){ PROCTOR.faceMiss++; if(PROCTOR.faceMiss>=1) noFace=true; }
-    else {
-      PROCTOR.faceMiss=0;
-      var lm=faces[0].landmarks; // 0 mata-kanan,1 mata-kiri,2 hidung
-      if(lm && lm.length>=3){
-        var reye=lm[0], leye=lm[1], nose=lm[2];
-        var eyeMidX=(reye[0]+leye[0])/2;
-        var eyeDist=Math.abs(leye[0]-reye[0])||1;
-        if(Math.abs((nose[0]-eyeMidX)/eyeDist)>0.22) menoleh=true;
+    if(PROCTOR.face){
+      var faces=await PROCTOR.face.estimateFaces(v,false);
+      if(!faces || faces.length===0){ PROCTOR.faceMiss++; if(PROCTOR.faceMiss>=1) noFace=true; }
+      else {
+        PROCTOR.faceMiss=0;
+        var lm=faces[0].landmarks; // 0 mata-kanan,1 mata-kiri,2 hidung
+        if(lm && lm.length>=3){
+          var reye=lm[0], leye=lm[1], nose=lm[2];
+          var eyeMidX=(reye[0]+leye[0])/2;
+          var eyeDist=Math.abs(leye[0]-reye[0])||1;
+          if(Math.abs((nose[0]-eyeMidX)/eyeDist)>0.22) menoleh=true;
+        }
       }
     }
 
@@ -386,7 +391,11 @@ async function detectLoop(){
     if(persons.length>=2){ showBlock("orang"); setCamStatus("Terdeteksi "+persons.length+" orang","warn"); }
     else if(noFace){ showBlock("nowajah"); setCamStatus("Wajah tidak terdeteksi","warn"); }
     else if(menoleh){ showBlock("menoleh"); setCamStatus("Wajah menoleh","warn"); }
-    else { showBlock(null); setCamStatus(phones.length>0?"Terdeteksi HP!":"Pengawasan aktif",phones.length>0?"bad":""); }
+    else {
+      showBlock(null);
+      var st=(!PROCTOR.model && !PROCTOR.face)?"Kamera aktif":(phones.length>0?"Terdeteksi HP!":"Pengawasan aktif");
+      setCamStatus(st, phones.length>0?"bad":"");
+    }
   }catch(e){}
   setTimeout(detectLoop,800);
 }
