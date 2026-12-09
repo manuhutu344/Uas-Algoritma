@@ -112,6 +112,19 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
 .modal p{color:var(--muted);margin-bottom:20px;font-size:15px}
 .modal .row{display:flex;gap:10px;justify-content:center}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+/* ---- PROCTOR / KAMERA ---- */
+#cam{position:fixed;bottom:14px;left:14px;width:180px;border-radius:10px;overflow:hidden;
+  border:2px solid var(--accent);background:#000;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#cam video{width:100%;display:block;transform:scaleX(-1)}
+#camStatus{font-size:11px;color:#fff;background:var(--dark);padding:4px 8px;text-align:center;font-weight:600}
+#camStatus.warn{background:var(--warn)} #camStatus.bad{background:var(--bad)}
+#blockOverlay{position:fixed;inset:0;background:rgba(21,48,59,.98);z-index:40;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+#blockOverlay .ic{font-size:54px;margin-bottom:14px}
+#blockOverlay h2{font-size:26px;margin-bottom:12px}
+#blockOverlay p{font-size:16px;color:#cadcfc;max-width:460px}
+#warnBanner{position:fixed;top:0;left:0;right:0;background:var(--bad);color:#fff;
+  text-align:center;padding:11px;font-weight:700;z-index:45;display:none}
 </style>
 </head>
 <body>
@@ -191,11 +204,24 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
   <button class="btn ghost" style="width:100%;margin-top:16px" id="restartBtn">Tutup / Ulangi</button>
 </div></div></section>
 
+<div id="cam" class="hidden">
+  <video id="camVideo" autoplay muted playsinline></video>
+  <div id="camStatus">Kamera…</div>
+</div>
+<div id="blockOverlay" class="hidden">
+  <div class="ic">🚫</div>
+  <h2>Soal Disembunyikan</h2>
+  <p id="blockMsg">Terdeteksi lebih dari satu orang di depan kamera. Soal akan muncul kembali saat hanya ada Anda.</p>
+</div>
+<div id="warnBanner"></div>
+
 <div class="modal hidden" id="modal"><div class="box">
   <h3 id="mTitle"></h3><p id="mMsg"></p>
   <div class="row" id="mRow"></div>
 </div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script>
 // ---------- BANK SOAL (dipetakan ke RPS per pertemuan) ----------
 // t = topik/pertemuan ; o = opsi ; a = indeks jawaban benar (sebelum diacak)
@@ -278,9 +304,23 @@ function buildQuestions(){
 
 $("startBtn").onclick=()=>{
   const nama=$("nama").value.trim(), nim=$("nim").value.trim();
-  if(!nama||!nim){$("startErr").textContent="Nama dan NIM wajib diisi.";return;}
+  if(!nama||!nim){$("startErr").style.color="";$("startErr").textContent="Nama dan NIM wajib diisi.";return;}
   const p=cariPeserta(nama,nim);
-  if(!p){$("startErr").textContent="Nama atau NIM tidak terdaftar. Hubungi pengawas ujian.";return;}
+  if(!p){$("startErr").style.color="";$("startErr").textContent="Nama atau NIM tidak terdaftar. Hubungi pengawas ujian.";return;}
+  $("startBtn").disabled=true;
+  $("startErr").style.color="var(--muted)";
+  $("startErr").textContent="Memeriksa data peserta...";
+  cekSudahUjian(p.nim,function(sudah){
+    if(sudah){
+      $("startBtn").disabled=false;
+      $("startErr").style.color="";
+      $("startErr").textContent="NIM ini sudah pernah mengikuti UAS. Tidak dapat mengulang.";
+      return;
+    }
+    mulaiUjian(p);
+  });
+};
+function mulaiUjian(p){
   buildQuestions();
   $("whoName").textContent=p.nama+"  ·  "+p.nim;
   window._peserta={nama:p.nama,nim:p.nim};
@@ -288,7 +328,67 @@ $("startBtn").onclick=()=>{
   $("exam").classList.remove("hidden");
   buildGrid(); render(); startTimer();
   tryFullscreen();
-};
+  initProctor();
+}
+
+// ================= PENGAWASAN KAMERA (AI PROCTOR) =================
+const PROCTOR={model:null,stream:null,violations:0,lastLog:0,hidden:false,running:false};
+function setCamStatus(t,cls){var s=$("camStatus");if(s){s.textContent=t;s.className=cls||"";}}
+async function initProctor(){
+  $("cam").classList.remove("hidden");
+  setCamStatus("Mengaktifkan kamera…","");
+  try{
+    PROCTOR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    $("camVideo").srcObject=PROCTOR.stream;
+  }catch(e){ setCamStatus("Kamera tidak aktif","bad"); return; }
+  try{
+    setCamStatus("Memuat pengawas…","");
+    PROCTOR.model=await cocoSsd.load();
+    PROCTOR.running=true;
+    setCamStatus("Pengawasan aktif","");
+    detectLoop();
+  }catch(e){ setCamStatus("Model gagal dimuat","bad"); }
+}
+async function detectLoop(){
+  if(finished||!PROCTOR.running){return;}
+  var v=$("camVideo");
+  if(PROCTOR.model && v && v.readyState>=2){
+    try{
+      var preds=await PROCTOR.model.detect(v);
+      var persons=preds.filter(p=>p.class==="person"&&p.score>0.55);
+      var phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.45);
+      if(persons.length>=2){ hideSoal(true); setCamStatus("Terdeteksi "+persons.length+" orang","warn"); }
+      else { hideSoal(false); if(phones.length===0) setCamStatus("Pengawasan aktif",""); }
+      if(phones.length>0){ setCamStatus("Terdeteksi HP!","bad"); laporPelanggaran("Menggunakan HP / mengarahkan HP ke layar"); }
+    }catch(e){}
+  }
+  setTimeout(detectLoop,1500);
+}
+function hideSoal(v){ if(v===PROCTOR.hidden)return; PROCTOR.hidden=v; $("blockOverlay").classList.toggle("hidden",!v); }
+var warnTimer=null;
+function showWarn(t){var b=$("warnBanner");b.textContent=t;b.style.display="block";clearTimeout(warnTimer);warnTimer=setTimeout(()=>{b.style.display="none";},4500);}
+function laporPelanggaran(jenis){
+  var now=Date.now();
+  if(now-PROCTOR.lastLog<10000)return;   // batasi 1 laporan / 10 detik
+  PROCTOR.lastLog=now; PROCTOR.violations++;
+  showWarn("⚠ Pelanggaran terdeteksi: "+jenis+" (total "+PROCTOR.violations+")");
+  sendResult({tipe:"pelanggaran",nama:window._peserta.nama,nim:window._peserta.nim,
+    jenis:jenis,waktu:new Date().toLocaleString("id-ID")});
+}
+function stopProctor(){ PROCTOR.running=false; if(PROCTOR.stream){PROCTOR.stream.getTracks().forEach(t=>t.stop());} $("cam").classList.add("hidden"); hideSoal(false); }
+// cek ke Google Sheet (via JSONP) apakah NIM sudah pernah ujian
+function cekSudahUjian(nim,cb){
+  try{ if(localStorage.getItem("uas_done_"+nim)){cb(true);return;} }catch(e){}
+  if(!SHEET_URL){cb(false);return;}
+  var done=false, cbName="cekCB_"+Date.now();
+  var s=document.createElement("script");
+  function cleanup(){clearTimeout(t);try{delete window[cbName];}catch(e){}if(s.parentNode)s.parentNode.removeChild(s);}
+  window[cbName]=function(res){if(done)return;done=true;cleanup();cb(!!(res&&res.exists));};
+  var t=setTimeout(function(){if(done)return;done=true;cleanup();cb(false);},8000);
+  s.onerror=function(){if(done)return;done=true;cleanup();cb(false);};
+  s.src=SHEET_URL+"?nim="+encodeURIComponent(nim)+"&callback="+cbName;
+  document.body.appendChild(s);
+}
 function tryFullscreen(){const el=document.documentElement;if(el.requestFullscreen){el.requestFullscreen().catch(()=>{});}}
 
 function startTimer(){timerId=setInterval(()=>{
@@ -364,9 +464,12 @@ function submit(auto){
   $("verdict").textContent=lulus?"LULUS":"TIDAK LULUS";
   $("cBenar").textContent=benar;$("cSalah").textContent=salah;$("cKosong").textContent=kosong;
   // kirim nilai ke Google Sheet
+  stopProctor();
   const sent=sendResult({nama:window._peserta.nama,nim:window._peserta.nim,
     nilai:nilai,benar:benar,salah:salah,kosong:kosong,
+    pelanggaran:PROCTOR.violations,
     waktu:new Date().toLocaleString("id-ID")});
+  try{localStorage.setItem("uas_done_"+window._peserta.nim,"1");}catch(e){}
   if(SHEET_URL){
     $("resSent").innerHTML = sent
       ? '<span style="color:var(--ok)">✓ Nilai telah dikirim ke dosen.</span>'
