@@ -560,6 +560,17 @@ async function reCam(){
 
 var warnTimer=null;
 function showWarn(t){var b=$("warnBanner");b.textContent=t;b.style.display="block";clearTimeout(warnTimer);warnTimer=setTimeout(()=>{b.style.display="none";},4500);}
+function tangkapFoto(){
+  try{
+    var v=$("camVideo");
+    if(!v || v.readyState<2 || !v.videoWidth) return "";
+    var w=320, h=Math.round(w*(v.videoHeight/v.videoWidth));
+    var c=document.createElement("canvas"); c.width=w; c.height=h;
+    var cx=c.getContext("2d");
+    cx.save(); cx.scale(-1,1); cx.drawImage(v,-w,0,w,h); cx.restore();  // balik mirror agar natural
+    return c.toDataURL("image/jpeg",0.5);
+  }catch(e){ return ""; }
+}
 function laporPelanggaran(jenis){
   var now=Date.now();
   if(!PROCTOR.logTimes) PROCTOR.logTimes={};
@@ -567,7 +578,7 @@ function laporPelanggaran(jenis){
   PROCTOR.logTimes[jenis]=now; PROCTOR.violations++;
   showWarn("⚠ Pelanggaran terdeteksi: "+jenis+" (total "+PROCTOR.violations+")");
   sendResult({tipe:"pelanggaran",nama:window._peserta.nama,nim:window._peserta.nim,
-    jenis:jenis,waktu:new Date().toLocaleString("id-ID")});
+    jenis:jenis,foto:tangkapFoto(),waktu:new Date().toLocaleString("id-ID")});
 }
 function stopProctor(){ PROCTOR.running=false; matikanStream(); $("cam").classList.add("hidden"); var ov=$("blockOverlay"); if(ov)ov.classList.add("hidden"); }
 $("reCamBtn").onclick=reCam;
