@@ -378,8 +378,8 @@ async function detectLoop(){
   if(!kameraHidup){ showBlock("kamera"); setCamStatus("Kamera mati","bad"); setTimeout(detectLoop,1500); return; }
   try{
     var preds=await PROCTOR.model.detect(v);
-    var persons=preds.filter(p=>p.class==="person"&&p.score>0.55);
-    var phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.45);
+    var persons=preds.filter(p=>p.class==="person"&&p.score>0.5);
+    var phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.38);
     var faces=await PROCTOR.face.estimateFaces(v,false);
 
     if(phones.length>0){ laporPelanggaran("Menggunakan HP / mengarahkan HP ke layar"); }
@@ -394,7 +394,7 @@ async function detectLoop(){
         var reye=lm[0], leye=lm[1], nose=lm[2];
         var eyeMidX=(reye[0]+leye[0])/2;
         var eyeDist=Math.abs(leye[0]-reye[0])||1;
-        if(Math.abs((nose[0]-eyeMidX)/eyeDist)>0.45) menoleh=true;
+        if(Math.abs((nose[0]-eyeMidX)/eyeDist)>0.30) menoleh=true;
       }
     }
 
@@ -404,7 +404,7 @@ async function detectLoop(){
     else if(menoleh){ showBlock("menoleh"); setCamStatus("Wajah menoleh","warn"); }
     else { showBlock(null); setCamStatus(phones.length>0?"Terdeteksi HP!":"Pengawasan aktif",phones.length>0?"bad":""); }
   }catch(e){}
-  setTimeout(detectLoop,1500);
+  setTimeout(detectLoop,1100);
 }
 
 function kameraMati(){ matikanStream(); if(!finished){ showBlock("kamera"); setCamStatus("Kamera mati","bad"); } }
