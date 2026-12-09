@@ -112,6 +112,14 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
 .modal p{color:var(--muted);margin-bottom:20px;font-size:15px}
 .modal .row{display:flex;gap:10px;justify-content:center}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+/* ---- KOTAK KODE ---- */
+.soaltext{white-space:pre-wrap;font-size:16px;line-height:1.6;margin-bottom:10px}
+.contoh{background:var(--tint);border-radius:8px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;
+  font-family:var(--mono);white-space:pre-wrap;color:var(--ink)}
+.codebox{width:100%;min-height:280px;font-family:var(--mono);font-size:14px;line-height:1.55;
+  padding:14px;border:1.5px solid var(--line);border-radius:10px;background:#1e1e2e;color:#e6e6ef;
+  resize:vertical;white-space:pre;tab-size:4;-webkit-user-select:text;user-select:text}
+.codebox:focus{outline:none;border-color:var(--accent)}
 /* ---- PROCTOR / KAMERA ---- */
 #cam{position:fixed;bottom:14px;left:14px;width:180px;border-radius:10px;overflow:hidden;
   border:2px solid var(--accent);background:#000;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.35)}
@@ -133,10 +141,11 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
   <h1>Ujian Akhir Semester (UAS)</h1>
   <div class="sub">Algoritma dan Pemrograman — Bahasa C</div>
   <div class="info">
-    <div>📝 Jumlah soal: <b>30 pilihan ganda</b> (sesuai materi RPS)</div>
-    <div>⏱️ Waktu pengerjaan: <b>40 menit</b></div>
-    <div>✅ Nilai kelulusan: <b>60</b> (skala 0–100)</div>
+    <div>💻 Jumlah soal: <b>5 soal pemrograman (C)</b> — tulis kode pada kotak jawaban</div>
+    <div>⏱️ Waktu pengerjaan: <b>60 menit</b></div>
+    <div>📋 Penilaian: <b>oleh dosen</b> setelah ujian</div>
     <div>🔒 Jawaban otomatis dikumpulkan saat waktu habis</div>
+    <div>📷 Kamera pengawas wajib aktif selama ujian</div>
   </div>
   <div class="field">
     <label for="nama">Nama Lengkap</label>
@@ -161,9 +170,9 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
         <div class="qnum" id="qnum">SOAL 1 DARI 30</div>
         <span class="topik" id="qtopik"></span>
       </div>
-      <div class="qtext" id="qtext"></div>
-      <div id="qcode"></div>
-      <div class="opts" id="opts"></div>
+      <div class="soaltext" id="qtext"></div>
+      <div class="contoh" id="qcontoh"></div>
+      <textarea class="codebox" id="codebox" spellcheck="false" placeholder="Tulis kode C Anda di sini..."></textarea>
       <div class="qactions">
         <label class="flag"><input type="checkbox" id="flagChk"> Ragu-ragu</label>
         <div>
@@ -194,12 +203,12 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
     <div class="verdict" id="verdict">—</div>
   </div>
   <div class="stats">
-    <div class="stat"><div class="v" style="color:var(--ok)" id="cBenar">0</div><div class="k">Benar</div></div>
-    <div class="stat"><div class="v" style="color:var(--bad)" id="cSalah">0</div><div class="k">Salah</div></div>
-    <div class="stat"><div class="v" id="cKosong">0</div><div class="k">Kosong</div></div>
+    <div class="stat"><div class="v" style="color:var(--ok)" id="stDijawab">0</div><div class="k">Soal Dijawab</div></div>
+    <div class="stat"><div class="v" id="stTotal">0</div><div class="k">Total Soal</div></div>
+    <div class="stat"><div class="v" style="color:var(--bad)" id="stLanggar">0</div><div class="k">Pelanggaran</div></div>
   </div>
   <div id="resSent" style="text-align:center;font-size:14px;margin-bottom:18px"></div>
-  <h3 style="margin:10px 0 12px"><span class="diamond"></span>Pembahasan Jawaban</h3>
+  <h3 style="margin:10px 0 12px"><span class="diamond"></span>Jawaban Anda (Kode)</h3>
   <div class="review" id="review"></div>
   <button class="btn ghost" style="width:100%;margin-top:16px" id="restartBtn">Tutup / Ulangi</button>
 </div></div></section>
@@ -225,41 +234,16 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js"></script>
 <script>
-// ---------- BANK SOAL (dipetakan ke RPS per pertemuan) ----------
-// t = topik/pertemuan ; o = opsi ; a = indeks jawaban benar (sebelum diacak)
-const BANK = [
- {t:"P1 · Pengantar Algoritma",q:"Algoritma adalah...",o:["Bahasa pemrograman tingkat tinggi","Urutan langkah-langkah logis untuk menyelesaikan masalah","Perangkat keras komputer","Salah satu tipe data"],a:1},
- {t:"P1 · Pengantar Algoritma",q:"Salah satu ciri algoritma yang baik adalah...",o:["Berjalan tanpa pernah berhenti","Langkahnya boleh ambigu","Memiliki titik awal dan akhir yang jelas","Tidak menghasilkan keluaran"],a:2},
- {t:"P2 · Flowchart",q:"Dalam flowchart, simbol belah ketupat digunakan untuk...",o:["Proses perhitungan","Input / Output","Percabangan / keputusan","Mulai dan selesai"],a:2},
- {t:"P2 · Flowchart",q:"Simbol jajar genjang (parallelogram) pada flowchart melambangkan...",o:["Input / Output","Keputusan","Proses","Konektor"],a:0},
- {t:"P2 · Flowchart",q:"Simbol oval (terminator) pada flowchart menandakan...",o:["Proses","Keputusan","Mulai atau Selesai","Input data"],a:2},
- {t:"P3 · Pseudocode",q:"Pseudocode adalah cara menuliskan algoritma menggunakan...",o:["Sintaks bahasa C yang lengkap","Bahasa yang mudah dipahami manusia dan tidak terikat satu bahasa pemrograman","Gambar simbol-simbol","Kode mesin biner"],a:1},
- {t:"P3 · Pseudocode",q:"Dibandingkan flowchart, bentuk pseudocode berupa...",o:["Gambar/diagram bersimbol","Tulisan/teks baris per baris","Tabel angka","Rangkaian kabel"],a:1},
- {t:"P4 · Tipe Data & Operator",q:"Tipe data yang tepat untuk menyimpan nilai 3.14 adalah...",o:["int","char","float","bool"],a:2},
- {t:"P4 · Tipe Data & Operator",q:"Format specifier untuk mencetak bilangan bulat (int) dengan printf adalah...",o:["%c","%f","%d","%s"],a:2},
- {t:"P4 · Tipe Data & Operator",q:"Hasil dari operasi 7 % 3 adalah...",o:["2","1","3","0"],a:1},
- {t:"P4 · Struktur Program C",q:"Baris #include <stdio.h> berguna untuk...",o:["Menghentikan program","Menyertakan pustaka input/output standar (printf, scanf)","Mendeklarasikan variabel","Memberi komentar"],a:1},
- {t:"P4 · Input/Output",q:"Perintah yang benar untuk membaca input bilangan bulat ke variabel x adalah...",o:["scanf(\"%d\", x);","scanf(\"%d\", &x);","printf(\"%d\", &x);","scanf(\"%f\", x);"],a:1},
- {t:"P5 · Percabangan",q:"Operator untuk membandingkan apakah dua nilai sama adalah...",o:["=","==","!=",">="],a:1},
- {t:"P5 · Percabangan",q:"CODE::int a = 5;\nif (a > 3) printf(\"A\");\nelse printf(\"B\");::Keluaran program di atas adalah...",o:["A","B","AB","Tidak ada keluaran"],a:0},
- {t:"P6 · Percabangan (switch)",q:"Pada pernyataan switch-case, kata kunci yang mencegah lanjut ke case berikutnya adalah...",o:["continue","return","break","exit"],a:2},
- {t:"P7 · Perulangan",q:"Perulangan yang pasti dijalankan minimal satu kali adalah...",o:["for","while","do-while","if"],a:2},
- {t:"P7 · Perulangan",q:"CODE::for (int i = 0; i < 4; i++)\n    printf(\"Hi\");::Berapa kali kata \"Hi\" dicetak?",o:["3 kali","4 kali","5 kali","Tidak dicetak"],a:1},
- {t:"P7 · Perulangan Bersarang",q:"Loop luar i<3 dan loop dalam j<2. Badan loop dalam dijalankan sebanyak...",o:["5 kali","6 kali","3 kali","2 kali"],a:1},
- {t:"P9 · Fungsi",q:"Fungsi yang mengembalikan nilai bilangan bulat dideklarasikan dengan tipe...",o:["void","int","float","char"],a:1},
- {t:"P9 · Fungsi",q:"Fungsi dengan tipe void berarti...",o:["Mengembalikan bilangan bulat","Tidak mengembalikan nilai","Selalu menimbulkan error","Mengembalikan bilangan desimal"],a:1},
- {t:"P9 · Fungsi",q:"Variabel yang dideklarasikan di dalam sebuah fungsi dan hanya dikenali di fungsi itu disebut variabel...",o:["global","lokal","statis","publik"],a:1},
- {t:"P10 · Rekursi",q:"Pada fungsi rekursif, bagian yang menghentikan pemanggilan berulang disebut...",o:["kondisi dasar (base case)","perulangan","parameter","return ganda"],a:0},
- {t:"P10 · Rekursi",q:"Nilai dari faktorial(4) = 4 × 3 × 2 × 1 adalah...",o:["12","24","16","10"],a:1},
- {t:"P11 · Array 1D",q:"Indeks elemen pertama pada array di bahasa C adalah...",o:["1","0","-1","Tergantung ukuran array"],a:1},
- {t:"P11 · Array 1D",q:"Diberikan int a[5]; Indeks yang valid untuk array tersebut adalah...",o:["0 sampai 5","1 sampai 5","0 sampai 4","1 sampai 4"],a:2},
- {t:"P12 · Array 2D",q:"Array dua dimensi int m[2][3]; dapat menyimpan berapa elemen?",o:["5","6","23","9"],a:1},
- {t:"P12 · Array 2D",q:"Operasi transpose pada matriks berarti...",o:["Menjumlahkan dua matriks","Menukar baris menjadi kolom","Mengurutkan elemen","Mencari elemen terbesar"],a:1},
- {t:"P13 · Sorting",q:"Algoritma sorting yang membandingkan dan menukar elemen bersebelahan adalah...",o:["Bubble Sort","Binary Search","Linear Search","Insertion ke tengah"],a:0},
- {t:"P13 · Sorting",q:"Ketiga algoritma Bubble, Selection, dan Insertion Sort memiliki kompleksitas waktu...",o:["O(1)","O(log n)","O(n)","O(n²)"],a:3},
- {t:"P14 · Searching",q:"Syarat utama agar Binary Search dapat digunakan adalah...",o:["data harus acak","data harus sudah terurut","jumlah data harus genap","data harus sedikit"],a:1}
+// ---------- SOAL CODING (mengacu materi RPS) ----------
+const STARTER = "#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}";
+const SOAL = [
+ {t:"Dasar & Input/Output", q:"Tulis program C yang membaca panjang dan lebar sebuah persegi panjang (bilangan bulat), lalu menampilkan LUAS dan KELILING-nya.", contoh:"Contoh:\nInput : 5 3\nOutput: Luas = 15, Keliling = 16"},
+ {t:"Percabangan", q:"Tulis program C yang membaca sebuah bilangan bulat, lalu menampilkan apakah bilangan tersebut GANJIL atau GENAP.", contoh:"Contoh:\nInput : 7\nOutput: Ganjil"},
+ {t:"Perulangan", q:"Tulis program C yang membaca sebuah bilangan bulat n, lalu menampilkan JUMLAH semua bilangan dari 1 sampai n.", contoh:"Contoh:\nInput : 5\nOutput: Jumlah = 15   (1+2+3+4+5)"},
+ {t:"Fungsi / Rekursi", q:"Tulis program C yang menghitung FAKTORIAL dari sebuah bilangan n menggunakan sebuah fungsi.", contoh:"Contoh:\nInput : 4\nOutput: 24   (4 x 3 x 2 x 1)"},
+ {t:"Array & Searching", q:"Tulis program C yang menyimpan 5 bilangan dalam sebuah array, lalu menampilkan nilai TERBESAR dari array tersebut.", contoh:"Contoh:\nArray : 3 9 1 7 5\nOutput: Terbesar = 9"}
 ];
-const PASS=60, DURATION=40*60, LETTERS=["A","B","C","D"];
+const DURATION=60*60;
 
 // ====== DAFTAR PESERTA (LOGIN) ======
 // Hanya nama + NIM yang terdaftar di sini yang boleh masuk.
@@ -293,16 +277,12 @@ const $=id=>document.getElementById(id);
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
 
 function buildQuestions(){
-  Q = shuffle(BANK.map(x=>({...x}))).map(item=>{
-    const correctText = item.o[item.a];
-    const opts = shuffle([...item.o]);
-    let qt=item.q, code=null;
-    if(qt.startsWith("CODE::")){const p=qt.slice(6).split("::");code=p[0];qt=p[1];}
-    return {q:qt, code, topik:item.t, opts, correct:opts.indexOf(correctText)};
-  });
-  answers = Q.map(()=>null);
+  Q = SOAL.map(x=>({...x}));
+  answers = Q.map(()=>STARTER);
   flags = Q.map(()=>false);
 }
+function dijawab(i){ return answers[i] && answers[i].trim()!=="" && answers[i].trim()!==STARTER.trim(); }
+function updateProgress(){ const done=Q.filter((_,i)=>dijawab(i)).length; $("progress").textContent=`Terjawab ${done} / ${Q.length}`; }
 
 $("startBtn").onclick=()=>{
   const nama=$("nama").value.trim(), nim=$("nim").value.trim();
@@ -375,18 +355,16 @@ async function detectLoop(){
   if(finished||!PROCTOR.running)return;
   var v=$("camVideo");
   var kameraHidup = PROCTOR.stream && PROCTOR.stream.active && v && v.readyState>=2;
-  if(!kameraHidup){ showBlock("kamera"); setCamStatus("Kamera mati","bad"); setTimeout(detectLoop,1500); return; }
+  if(!kameraHidup){ showBlock("kamera"); setCamStatus("Kamera mati","bad"); laporPelanggaran("Kamera pengawas dimatikan"); setTimeout(detectLoop,1500); return; }
   try{
     var preds=await PROCTOR.model.detect(v);
-    var persons=preds.filter(p=>p.class==="person"&&p.score>0.5);
-    var phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.38);
+    var persons=preds.filter(p=>p.class==="person"&&p.score>0.45);
+    var phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.28);
     var faces=await PROCTOR.face.estimateFaces(v,false);
-
-    if(phones.length>0){ laporPelanggaran("Menggunakan HP / mengarahkan HP ke layar"); }
 
     // analisa wajah
     var noFace=false, menoleh=false;
-    if(!faces || faces.length===0){ PROCTOR.faceMiss++; if(PROCTOR.faceMiss>=2) noFace=true; }
+    if(!faces || faces.length===0){ PROCTOR.faceMiss++; if(PROCTOR.faceMiss>=1) noFace=true; }
     else {
       PROCTOR.faceMiss=0;
       var lm=faces[0].landmarks; // 0 mata-kanan,1 mata-kiri,2 hidung
@@ -394,17 +372,23 @@ async function detectLoop(){
         var reye=lm[0], leye=lm[1], nose=lm[2];
         var eyeMidX=(reye[0]+leye[0])/2;
         var eyeDist=Math.abs(leye[0]-reye[0])||1;
-        if(Math.abs((nose[0]-eyeMidX)/eyeDist)>0.30) menoleh=true;
+        if(Math.abs((nose[0]-eyeMidX)/eyeDist)>0.22) menoleh=true;
       }
     }
 
-    // prioritas blokir
+    // catat SEMUA pelanggaran ke sheet (independen dari blokir tampilan)
+    if(phones.length>0) laporPelanggaran("Menggunakan HP / mengarahkan HP ke layar");
+    if(persons.length>=2) laporPelanggaran("Terdeteksi lebih dari satu orang");
+    if(noFace) laporPelanggaran("Tidak ada wajah di depan kamera");
+    if(menoleh) laporPelanggaran("Memalingkan wajah dari layar");
+
+    // prioritas blokir tampilan
     if(persons.length>=2){ showBlock("orang"); setCamStatus("Terdeteksi "+persons.length+" orang","warn"); }
     else if(noFace){ showBlock("nowajah"); setCamStatus("Wajah tidak terdeteksi","warn"); }
     else if(menoleh){ showBlock("menoleh"); setCamStatus("Wajah menoleh","warn"); }
     else { showBlock(null); setCamStatus(phones.length>0?"Terdeteksi HP!":"Pengawasan aktif",phones.length>0?"bad":""); }
   }catch(e){}
-  setTimeout(detectLoop,1100);
+  setTimeout(detectLoop,800);
 }
 
 function kameraMati(){ matikanStream(); if(!finished){ showBlock("kamera"); setCamStatus("Kamera mati","bad"); } }
@@ -437,8 +421,9 @@ var warnTimer=null;
 function showWarn(t){var b=$("warnBanner");b.textContent=t;b.style.display="block";clearTimeout(warnTimer);warnTimer=setTimeout(()=>{b.style.display="none";},4500);}
 function laporPelanggaran(jenis){
   var now=Date.now();
-  if(now-PROCTOR.lastLog<10000)return;   // batasi 1 laporan / 10 detik
-  PROCTOR.lastLog=now; PROCTOR.violations++;
+  if(!PROCTOR.logTimes) PROCTOR.logTimes={};
+  if(PROCTOR.logTimes[jenis] && now-PROCTOR.logTimes[jenis]<15000) return; // batas per-jenis 15 dtk
+  PROCTOR.logTimes[jenis]=now; PROCTOR.violations++;
   showWarn("⚠ Pelanggaran terdeteksi: "+jenis+" (total "+PROCTOR.violations+")");
   sendResult({tipe:"pelanggaran",nama:window._peserta.nama,nim:window._peserta.nim,
     jenis:jenis,waktu:new Date().toLocaleString("id-ID")});
@@ -472,30 +457,22 @@ function startTimer(){timerId=setInterval(()=>{
 function render(){
   const item=Q[cur];
   $("qnum").textContent=`SOAL ${cur+1} DARI ${Q.length}`;
-  $("qtopik").textContent=item.topik;
+  $("qtopik").textContent=item.t;
   $("qtext").textContent=item.q;
-  $("qcode").innerHTML = item.code ? `<pre class="code">${esc(item.code)}</pre>` : "";
-  const box=$("opts");box.innerHTML="";
-  item.opts.forEach((opt,i)=>{
-    const d=document.createElement("div");
-    d.className="opt"+(answers[cur]===i?" sel":"");
-    d.innerHTML=`<span class="lab">${LETTERS[i]}</span><span>${esc(opt)}</span>`;
-    d.onclick=()=>{answers[cur]=i;render();buildGrid();};
-    box.appendChild(d);
-  });
+  $("qcontoh").textContent=item.contoh||"";
+  $("qcontoh").style.display=item.contoh?"block":"none";
+  $("codebox").value=answers[cur];
   $("flagChk").checked=flags[cur];
   $("prevBtn").disabled=cur===0;
   $("nextBtn").disabled=cur===Q.length-1;
-  const done=answers.filter(a=>a!==null).length;
-  $("progress").textContent=`Terjawab ${done} / ${Q.length}`;
+  updateProgress();
 }
-function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 
 function buildGrid(){
   const g=$("grid");g.innerHTML="";
   Q.forEach((_,i)=>{
     const c=document.createElement("div");
-    c.className="cell"+(answers[i]!==null?" done":"")+(flags[i]?" flagged":"")+(i===cur?" cur":"");
+    c.className="cell"+(dijawab(i)?" done":"")+(flags[i]?" flagged":"")+(i===cur?" cur":"");
     c.textContent=i+1;
     c.onclick=()=>{cur=i;render();buildGrid();};
     g.appendChild(c);
@@ -504,6 +481,12 @@ function buildGrid(){
 $("prevBtn").onclick=()=>{if(cur>0){cur--;render();buildGrid();}};
 $("nextBtn").onclick=()=>{if(cur<Q.length-1){cur++;render();buildGrid();}};
 $("flagChk").onchange=e=>{flags[cur]=e.target.checked;buildGrid();};
+$("codebox").addEventListener("input",function(){answers[cur]=this.value;buildGrid();updateProgress();});
+$("codebox").addEventListener("keydown",function(e){
+  if(e.key==="Tab"){e.preventDefault();var s=this.selectionStart,en=this.selectionEnd;
+    this.value=this.value.substring(0,s)+"    "+this.value.substring(en);
+    this.selectionStart=this.selectionEnd=s+4; answers[cur]=this.value; }
+});
 
 $("finishBtn").onclick=()=>{
   const kosong=answers.filter(a=>a===null).length;
@@ -516,47 +499,36 @@ $("finishBtn").onclick=()=>{
 function submit(auto){
   if(finished)return;finished=true;
   clearInterval(timerId);
-  let benar=0,salah=0,kosong=0;
-  Q.forEach((item,i)=>{
-    if(answers[i]===null)kosong++;
-    else if(answers[i]===item.correct)benar++;
-    else salah++;
-  });
-  const nilai=Math.round(benar/Q.length*100);
-  const lulus=nilai>=PASS;
+  stopProctor();
+  const dijawabCount=Q.filter((_,i)=>dijawab(i)).length;
   $("exam").classList.add("hidden");
   $("result").classList.remove("hidden");
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   $("resWho").textContent=`${window._peserta.nama} · ${window._peserta.nim}`+(auto?"  (waktu habis — otomatis dikumpulkan)":"");
-  $("scoreNum").textContent=nilai;
-  $("scorebox").className="scorebox "+(lulus?"pass":"fail");
-  $("verdict").textContent=lulus?"LULUS":"TIDAK LULUS";
-  $("cBenar").textContent=benar;$("cSalah").textContent=salah;$("cKosong").textContent=kosong;
-  // kirim nilai ke Google Sheet
-  stopProctor();
-  const sent=sendResult({nama:window._peserta.nama,nim:window._peserta.nim,
-    nilai:nilai,benar:benar,salah:salah,kosong:kosong,
-    pelanggaran:PROCTOR.violations,
-    waktu:new Date().toLocaleString("id-ID")});
+  $("scorebox").className="scorebox pass";
+  $("scoreNum").textContent="✓";
+  $("verdict").textContent="Jawaban Terkumpul";
+  $("stDijawab").textContent=dijawabCount;
+  $("stTotal").textContent=Q.length;
+  $("stLanggar").textContent=PROCTOR.violations;
+  // kirim semua jawaban kode ke Google Sheet (satu paket)
+  const jawaban=Q.map((item,i)=>({no:i+1,soal:item.q,kode:answers[i]}));
+  const sent=sendResult({tipe:"selesai",nama:window._peserta.nama,nim:window._peserta.nim,
+    dijawab:dijawabCount,total:Q.length,pelanggaran:PROCTOR.violations,
+    waktu:new Date().toLocaleString("id-ID"),jawaban:jawaban});
   try{localStorage.setItem("uas_done_"+window._peserta.nim,"1");}catch(e){}
   if(SHEET_URL){
     $("resSent").innerHTML = sent
-      ? '<span style="color:var(--ok)">✓ Nilai telah dikirim ke dosen.</span>'
-      : '<span style="color:var(--warn)">Nilai gagal dikirim — laporkan ke pengawas.</span>';
+      ? '<span style="color:var(--ok)">✓ Jawaban telah dikirim ke dosen. Nilai akan diumumkan kemudian.</span>'
+      : '<span style="color:var(--warn)">Jawaban gagal dikirim — laporkan ke pengawas.</span>';
   }
   const r=$("review");r.innerHTML="";
   Q.forEach((item,i)=>{
-    const chosen=answers[i];
-    const tag=chosen===null?`<span class="tag n">Kosong</span>`:(chosen===item.correct?`<span class="tag c">Benar</span>`:`<span class="tag w">Salah</span>`);
-    let html=`<div class="rev"><div class="rq">${tag}${i+1}. ${esc(item.q)}</div><div class="rtopik">${esc(item.topik)}</div>`;
-    if(item.code)html+=`<pre class="code">${esc(item.code)}</pre>`;
-    item.opts.forEach((opt,j)=>{
-      let cls="ra";let mark="";
-      if(j===item.correct){cls+=" correct";mark=" ✓ (jawaban benar)";}
-      else if(j===chosen){cls+=" wrong";mark=" ✗ (jawaban Anda)";}
-      html+=`<div class="${cls}">${LETTERS[j]}. ${esc(opt)}${mark}</div>`;
-    });
-    html+=`</div>`;r.innerHTML+=html;
+    const div=document.createElement("div");div.className="rev";
+    const h=document.createElement("div");h.className="rq";h.textContent=(i+1)+". "+item.q;
+    const tp=document.createElement("div");tp.className="rtopik";tp.textContent=item.t;
+    const pre=document.createElement("pre");pre.className="code";pre.textContent=answers[i];
+    div.appendChild(h);div.appendChild(tp);div.appendChild(pre);r.appendChild(div);
   });
   window.scrollTo(0,0);
 }
