@@ -429,9 +429,22 @@ function mulaiUjian(p){
 }
 
 // ================= PENGAWASAN KAMERA (AI PROCTOR) =================
-const PROCTOR={model:null,face:null,stream:null,violations:0,lastLog:0,blockReason:null,running:false,faceMiss:0};
+const PROCTOR={model:null,face:null,stream:null,violations:0,lastLog:0,blockReason:null,running:false,faceMiss:0,
+  analyser:null,audioData:null,audioCtx:null,audioStream:null,loud:0};
 function setCamStatus(t,cls){var s=$("camStatus");if(s){s.textContent=t;s.className=cls||"";}}
-function matikanStream(){ if(PROCTOR.stream){PROCTOR.stream.getTracks().forEach(t=>t.stop());PROCTOR.stream=null;} }
+function matikanStream(){
+  if(PROCTOR.stream){PROCTOR.stream.getTracks().forEach(t=>t.stop());PROCTOR.stream=null;}
+  if(PROCTOR.audioStream){PROCTOR.audioStream.getTracks().forEach(t=>t.stop());PROCTOR.audioStream=null;}
+  if(PROCTOR.audioCtx){try{PROCTOR.audioCtx.close();}catch(e){} PROCTOR.audioCtx=null;} PROCTOR.analyser=null;
+}
+function setupAudio(stream){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    var ctx=new AC(); var src=ctx.createMediaStreamSource(stream);
+    var an=ctx.createAnalyser(); an.fftSize=512; src.connect(an);
+    PROCTOR.audioCtx=ctx; PROCTOR.analyser=an; PROCTOR.audioData=new Uint8Array(an.frequencyBinCount);
+  }catch(e){}
+}
 
 // aktifkan kamera + model SEBELUM ujian; cb(true) jika siap, cb(false,pesan) jika gagal
 async function aktifkanProctor(cb){
@@ -446,6 +459,11 @@ async function aktifkanProctor(cb){
   $("camVideo").srcObject=PROCTOR.stream;
   await loadModels();
   if(!PROCTOR.model && !PROCTOR.face){ await new Promise(r=>setTimeout(r,1500)); await loadModels(); }
+  // mikrofon (opsional) untuk deteksi suara — tidak menghalangi ujian bila ditolak
+  try{
+    PROCTOR.audioStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    setupAudio(PROCTOR.audioStream);
+  }catch(e){}
   PROCTOR.stream.getVideoTracks().forEach(tr=>{tr.onended=kameraMati;});
   cb(true);   // kamera aktif -> ujian boleh mulai; deteksi AI jalan sesuai model yang berhasil dimuat
 }
@@ -483,16 +501,28 @@ async function detectLoop(){
       }
     }
 
+    // deteksi suara (jika mikrofon aktif)
+    var bising=false;
+    if(PROCTOR.analyser){
+      PROCTOR.analyser.getByteFrequencyData(PROCTOR.audioData);
+      var s=0,dd=PROCTOR.audioData; for(var a=0;a<dd.length;a++) s+=dd[a];
+      var avg=s/dd.length;
+      if(avg>35){ PROCTOR.loud=(PROCTOR.loud||0)+1; } else PROCTOR.loud=0;
+      if(PROCTOR.loud>=2) bising=true;
+    }
+
     // catat SEMUA pelanggaran ke sheet (independen dari blokir tampilan)
     if(phones.length>0) laporPelanggaran("Menggunakan HP / mengarahkan HP ke layar");
     if(persons.length>=2) laporPelanggaran("Terdeteksi lebih dari satu orang");
     if(noFace) laporPelanggaran("Tidak ada wajah di depan kamera");
     if(menoleh) laporPelanggaran("Memalingkan wajah dari layar");
+    if(bising) laporPelanggaran("Terdeteksi suara / percakapan");
 
     // prioritas blokir tampilan
     if(persons.length>=2){ showBlock("orang"); setCamStatus("Terdeteksi "+persons.length+" orang","warn"); }
     else if(noFace){ showBlock("nowajah"); setCamStatus("Wajah tidak terdeteksi","warn"); }
     else if(menoleh){ showBlock("menoleh"); setCamStatus("Wajah menoleh","warn"); }
+    else if(bising){ showBlock(null); setCamStatus("Terdeteksi suara","warn"); }
     else {
       showBlock(null);
       var st=(!PROCTOR.model && !PROCTOR.face)?"Kamera aktif":(phones.length>0?"Terdeteksi HP!":"Pengawasan aktif");
