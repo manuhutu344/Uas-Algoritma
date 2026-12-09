@@ -141,7 +141,7 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
   <h1>Ujian Akhir Semester (UAS)</h1>
   <div class="sub">Algoritma dan Pemrograman — Bahasa C</div>
   <div class="info">
-    <div>💻 Jumlah soal: <b>40 soal pemrograman (C)</b> — tulis kode pada kotak jawaban</div>
+    <div>💻 Soal: <b>10 soal pemrograman (C)</b> — diacak, tiap peserta berbeda</div>
     <div>⏱️ Waktu pengerjaan: <b>60 menit</b></div>
     <div>📋 Penilaian: <b>oleh dosen</b> setelah ujian</div>
     <div>🔒 Jawaban otomatis dikumpulkan saat waktu habis</div>
@@ -311,8 +311,9 @@ let Q=[], answers=[], flags=[], cur=0, timeLeft=DURATION, timerId=null, finished
 const $=id=>document.getElementById(id);
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
 
+const JUMLAH_SOAL = 10;   // berapa soal yang muncul per peserta (diacak dari bank SOAL)
 function buildQuestions(){
-  Q = SOAL.map(x=>({...x}));
+  Q = shuffle(SOAL.map(x=>({...x}))).slice(0, JUMLAH_SOAL);
   answers = Q.map(()=>STARTER);
   flags = Q.map(()=>false);
 }
