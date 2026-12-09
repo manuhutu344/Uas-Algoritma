@@ -523,7 +523,6 @@ function stopProctor(){ PROCTOR.running=false; matikanStream(); $("cam").classLi
 $("reCamBtn").onclick=reCam;
 // cek ke Google Sheet (via JSONP) apakah NIM sudah pernah ujian
 function cekSudahUjian(nim,cb){
-  try{ if(localStorage.getItem("uas_done_"+nim)){cb(true);return;} }catch(e){}
   if(!SHEET_URL){cb(false);return;}
   var done=false, cbName="cekCB_"+Date.now();
   var s=document.createElement("script");
@@ -635,7 +634,6 @@ async function submit(auto){
   const sent=sendResult({tipe:"selesai",nama:window._peserta.nama,nim:window._peserta.nim,
     nilai:nilai,benar:benar,salah:salah,manual:manual,total:Q.length,
     pelanggaran:PROCTOR.violations,waktu:new Date().toLocaleString("id-ID"),jawaban:jawaban});
-  try{localStorage.setItem("uas_done_"+window._peserta.nim,"1");}catch(e){}
   if(SHEET_URL){
     $("resSent").innerHTML = (sent?'<span style="color:var(--ok)">✓ Nilai & jawaban terkirim ke dosen.</span>':'<span style="color:var(--warn)">Gagal terkirim — laporkan ke pengawas.</span>')
       + (manual>0?' <span style="color:var(--muted)">('+manual+' soal perlu diperiksa dosen.)</span>':'');
