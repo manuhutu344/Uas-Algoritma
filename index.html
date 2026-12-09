@@ -322,30 +322,33 @@ function sendResult(data){
   }catch(e){return false;}
 }
 
-// ============ AUTO-NILAI: jalankan kode C di browser (JSCPP) ============
+// ============ AUTO-NILAI: jalankan kode C pakai compiler asli (Piston / gcc) ============
 const PASS=60;
-const WORKER_SRC = [
- 'var U=["https://cdn.jsdelivr.net/npm/jscpp/dist/JSCPP.es5.min.js","https://cdn.jsdelivr.net/npm/JSCPP/dist/JSCPP.es5.min.js","https://unpkg.com/jscpp/dist/JSCPP.es5.min.js"];',
- 'for(var k=0;k<U.length;k++){ try{ importScripts(U[k]); if(typeof JSCPP!=="undefined") break; }catch(e){} }',
- 'self.onmessage=function(e){',
- '  var code=e.data.code, input=e.data.input||"", out="";',
- '  if(typeof JSCPP==="undefined"){ self.postMessage({ok:false,err:"no-jscpp"}); return; }',
- '  var config={stdio:{write:function(s){out+=s;}}, maxTimeout:3000};',
- '  try{ JSCPP.run(code, input, config); self.postMessage({ok:true,out:out}); }',
- '  catch(err){ self.postMessage({ok:false,out:out,err:String(err)}); }',
- '};'
-].join("\n");
-function runCode(code,input,timeout){
-  return new Promise(function(resolve){
-    var w,done=false,timer;
-    function fin(res){ if(done)return; done=true; clearTimeout(timer); try{w.terminate();}catch(e){} resolve(res); }
-    try{ w=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:"application/javascript"}))); }
-    catch(e){ resolve({ok:false,err:"no-worker"}); return; }
-    timer=setTimeout(function(){ fin({ok:false,timeout:true}); }, timeout);
-    w.onmessage=function(ev){ fin(ev.data); };
-    w.onerror=function(){ fin({ok:false,err:"worker-error"}); };
-    w.postMessage({code:code,input:input});
-  });
+const PISTON_URL="https://emkc.org/api/v2/piston/execute";
+async function runCode(code,input,timeout){
+  try{
+    const ctrl=new AbortController();
+    const t=setTimeout(()=>ctrl.abort(), timeout||10000);
+    const res=await fetch(PISTON_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({language:"c",version:"*",
+        files:[{name:"main.c",content:code}],
+        stdin:((input||"")+"\n")}),
+      signal:ctrl.signal
+    });
+    clearTimeout(t);
+    if(!res.ok) return {ok:false,err:"server "+res.status};
+    const data=await res.json();
+    if(data.compile && data.compile.code!==0){
+      return {ok:false,err:"Gagal kompilasi",out:(data.compile.stderr||data.compile.output||"")};
+    }
+    const run=data.run||{};
+    return {ok:true, out:(run.stdout||""), stderr:(run.stderr||"")};
+  }catch(e){
+    if(e&&e.name==="AbortError") return {ok:false,timeout:true};
+    return {ok:false,err:"network"};
+  }
 }
 function extractNums(s){ var m=(s||"").match(/-?\d+(?:\.\d+)?/g)||[]; return m.map(Number); }
 function cekNums(out,exp){
