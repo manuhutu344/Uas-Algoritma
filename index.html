@@ -203,9 +203,9 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
     <div class="verdict" id="verdict">—</div>
   </div>
   <div class="stats">
-    <div class="stat"><div class="v" style="color:var(--ok)" id="stDijawab">0</div><div class="k">Soal Dijawab</div></div>
-    <div class="stat"><div class="v" id="stTotal">0</div><div class="k">Total Soal</div></div>
-    <div class="stat"><div class="v" style="color:var(--bad)" id="stLanggar">0</div><div class="k">Pelanggaran</div></div>
+    <div class="stat"><div class="v" style="color:var(--ok)" id="stBenar">0</div><div class="k">Benar</div></div>
+    <div class="stat"><div class="v" style="color:var(--bad)" id="stSalah">0</div><div class="k">Salah</div></div>
+    <div class="stat"><div class="v" style="color:var(--warn)" id="stManual">0</div><div class="k">Perlu Dicek</div></div>
   </div>
   <div id="resSent" style="text-align:center;font-size:14px;margin-bottom:18px"></div>
   <h3 style="margin:10px 0 12px"><span class="diamond"></span>Jawaban Anda (Kode)</h3>
@@ -237,46 +237,46 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
 // ---------- SOAL CODING (40 soal, mengacu materi RPS) ----------
 const STARTER = "#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}";
 const SOAL = [
- {t:"Dasar & I/O", q:"Tulis program C yang membaca panjang dan lebar persegi panjang (bilangan bulat), lalu menampilkan LUAS dan KELILING-nya.", contoh:"Input : 5 3\nOutput: Luas = 15, Keliling = 16"},
- {t:"Dasar & I/O", q:"Tulis program C yang membaca suhu dalam Celsius lalu mengubahnya ke Fahrenheit. Rumus: F = C * 9/5 + 32.", contoh:"Input : 30\nOutput: 86"},
- {t:"Dasar & I/O", q:"Tulis program C yang membaca 3 bilangan lalu menampilkan RATA-RATA-nya.", contoh:"Input : 4 5 9\nOutput: Rata-rata = 6"},
- {t:"Dasar & I/O", q:"Tulis program C yang menukar (swap) nilai dua variabel a dan b, lalu menampilkannya setelah ditukar.", contoh:"Input : a=3 b=8\nOutput: a=8 b=3"},
- {t:"Dasar & I/O", q:"Tulis program C yang membaca jari-jari lingkaran lalu menampilkan luasnya. Gunakan 3.14 sebagai nilai pi (Luas = pi*r*r).", contoh:"Input : 7\nOutput: 153.86"},
- {t:"Operator", q:"Tulis program C yang membaca dua bilangan bulat, lalu menampilkan HASIL BAGI dan SISA BAGI-nya.", contoh:"Input : 17 5\nOutput: Hasil = 3, Sisa = 2"},
- {t:"Operator", q:"Tulis program C yang membaca harga barang, lalu menampilkan harga setelah DISKON 10%.", contoh:"Input : 20000\nOutput: 18000"},
- {t:"Operator", q:"Tulis program C yang membaca alas dan tinggi segitiga, lalu menampilkan LUAS-nya (Luas = 0.5 * alas * tinggi).", contoh:"Input : 6 4\nOutput: 12"},
- {t:"Percabangan", q:"Tulis program C yang membaca sebuah bilangan bulat, lalu menampilkan apakah bilangan tersebut GANJIL atau GENAP.", contoh:"Input : 7\nOutput: Ganjil"},
- {t:"Percabangan", q:"Tulis program C yang membaca sebuah bilangan, lalu menampilkan apakah bilangan tersebut POSITIF, NEGATIF, atau NOL.", contoh:"Input : -4\nOutput: Negatif"},
- {t:"Percabangan", q:"Tulis program C yang membaca 3 bilangan, lalu menampilkan bilangan TERBESAR di antara ketiganya.", contoh:"Input : 4 9 6\nOutput: Terbesar = 9"},
- {t:"Percabangan", q:"Tulis program C yang membaca nilai (0-100), lalu menampilkan GRADE: A(>=80), B(>=70), C(>=60), D(<60).", contoh:"Input : 75\nOutput: B"},
- {t:"Percabangan", q:"Tulis program C yang membaca sebuah tahun, lalu menampilkan apakah tahun tersebut KABISAT atau bukan. (Kabisat: habis dibagi 4, kecuali abad yang tidak habis dibagi 400).", contoh:"Input : 2024\nOutput: Kabisat"},
- {t:"Percabangan", q:"Tulis program C yang membaca nilai mahasiswa, lalu menampilkan LULUS jika nilai >= 60 dan TIDAK LULUS jika kurang.", contoh:"Input : 55\nOutput: Tidak Lulus"},
- {t:"Percabangan (switch)", q:"Tulis program C yang membaca angka 1-7 lalu menampilkan NAMA HARI (1=Senin ... 7=Minggu) menggunakan switch-case.", contoh:"Input : 3\nOutput: Rabu"},
- {t:"Percabangan (switch)", q:"Tulis program C kalkulator sederhana: membaca dua bilangan dan satu operator (+ - * /), lalu menampilkan hasilnya menggunakan switch-case.", contoh:"Input : 6 + 4\nOutput: 10"},
- {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan bilangan 1 sampai n (satu baris, dipisah spasi).", contoh:"Input : 5\nOutput: 1 2 3 4 5"},
- {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan JUMLAH semua bilangan dari 1 sampai n.", contoh:"Input : 5\nOutput: 15"},
- {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan semua bilangan GENAP dari 1 sampai n.", contoh:"Input : 10\nOutput: 2 4 6 8 10"},
- {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan TABEL PERKALIAN n dari 1 sampai 10.", contoh:"Input : 3\nOutput: 3 6 9 ... 30"},
- {t:"Perulangan", q:"Tulis program C yang menghitung FAKTORIAL dari n menggunakan perulangan (bukan rekursi).", contoh:"Input : 5\nOutput: 120"},
- {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan bilangan dari n menurun sampai 1.", contoh:"Input : 5\nOutput: 5 4 3 2 1"},
- {t:"Perulangan", q:"Tulis program C yang membaca sebuah bilangan, lalu menghitung JUMLAH digit-digitnya.", contoh:"Input : 1234\nOutput: 10   (1+2+3+4)"},
- {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menghitung BERAPA BANYAK bilangan genap dari 1 sampai n.", contoh:"Input : 10\nOutput: 5"},
- {t:"Perulangan Bersarang", q:"Tulis program C yang membaca n, lalu menampilkan segitiga bintang (*) sebanyak n baris (baris ke-i berisi i bintang).", contoh:"Input : 3\nOutput:\n*\n**\n***"},
- {t:"Perulangan Bersarang", q:"Tulis program C yang membaca n, lalu menampilkan matriks angka n x n yang semua selnya berisi angka baris-nya.", contoh:"Input : 3\nOutput:\n1 1 1\n2 2 2\n3 3 3"},
- {t:"Fungsi", q:"Tulis program C dengan sebuah FUNGSI luasPersegi(int s) yang mengembalikan luas persegi, lalu panggil dari main.", contoh:"Input : 4\nOutput: 16"},
- {t:"Fungsi", q:"Tulis program C dengan FUNGSI pangkat(int a, int b) yang mengembalikan a pangkat b, lalu tampilkan hasilnya.", contoh:"Input : 2 3\nOutput: 8"},
- {t:"Fungsi", q:"Tulis program C dengan FUNGSI yang menentukan apakah sebuah bilangan PRIMA atau bukan.", contoh:"Input : 7\nOutput: Prima"},
- {t:"Fungsi", q:"Tulis program C dengan FUNGSI maksimum(int a, int b) yang mengembalikan nilai terbesar dari dua bilangan.", contoh:"Input : 5 9\nOutput: 9"},
- {t:"Rekursi", q:"Tulis program C yang menghitung FAKTORIAL dari n menggunakan fungsi REKURSIF.", contoh:"Input : 4\nOutput: 24"},
- {t:"Rekursi", q:"Tulis program C yang menampilkan bilangan FIBONACCI ke-n menggunakan rekursi (F0=0, F1=1).", contoh:"Input : 7\nOutput: 13"},
- {t:"Rekursi", q:"Tulis program C yang menghitung JUMLAH 1 sampai n menggunakan fungsi REKURSIF.", contoh:"Input : 5\nOutput: 15"},
- {t:"Rekursi", q:"Tulis program C yang menghitung a pangkat b menggunakan fungsi REKURSIF.", contoh:"Input : 2 4\nOutput: 16"},
- {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkan nilai TERBESAR-nya.", contoh:"Array : 3 9 1 7 5\nOutput: 9"},
- {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkan JUMLAH dan RATA-RATA-nya.", contoh:"Array : 2 4 6 8 10\nOutput: Jumlah=30, Rata-rata=6"},
- {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkannya dalam urutan TERBALIK.", contoh:"Array : 1 2 3 4 5\nOutput: 5 4 3 2 1"},
- {t:"Array & Searching", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu MENCARI sebuah nilai (Linear Search) dan menampilkan indeksnya (atau 'tidak ada').", contoh:"Array : 4 8 15 16 23, cari 15\nOutput: Ditemukan di indeks 2"},
- {t:"Array 2D", q:"Tulis program C yang menyimpan matriks 2x3, lalu menampilkan TRANSPOSE-nya (menjadi 3x2).", contoh:"Input : {{1,2,3},{4,5,6}}\nOutput:\n1 4\n2 5\n3 6"},
- {t:"Sorting", q:"Tulis program C yang mengurutkan 5 bilangan dalam array dari KECIL ke BESAR (Bubble/Selection Sort).", contoh:"Array : 5 2 8 1 9\nOutput: 1 2 5 8 9"}
+ {t:"Dasar & I/O", q:"Tulis program C yang membaca panjang dan lebar persegi panjang (bilangan bulat), lalu menampilkan LUAS dan KELILING-nya.", contoh:"Input : 5 3\nOutput: Luas = 15, Keliling = 16", tc:{inp:"5 3",nums:[15,16]}},
+ {t:"Dasar & I/O", q:"Tulis program C yang membaca suhu dalam Celsius lalu mengubahnya ke Fahrenheit. Rumus: F = C * 9/5 + 32.", contoh:"Input : 30\nOutput: 86", tc:{inp:"30",nums:[86]}},
+ {t:"Dasar & I/O", q:"Tulis program C yang membaca 3 bilangan lalu menampilkan RATA-RATA-nya.", contoh:"Input : 4 5 9\nOutput: Rata-rata = 6", tc:{inp:"4 5 9",nums:[6]}},
+ {t:"Dasar & I/O", q:"Tulis program C yang menukar (swap) nilai dua variabel a dan b, lalu menampilkannya setelah ditukar.", contoh:"Input : a=3 b=8\nOutput: a=8 b=3", tc:{inp:"3 8",nums:[8,3]}},
+ {t:"Dasar & I/O", q:"Tulis program C yang membaca jari-jari lingkaran lalu menampilkan luasnya. Gunakan 3.14 sebagai nilai pi (Luas = pi*r*r).", contoh:"Input : 7\nOutput: 153.86", tc:{inp:"7",nums:[153.86]}},
+ {t:"Operator", q:"Tulis program C yang membaca dua bilangan bulat, lalu menampilkan HASIL BAGI dan SISA BAGI-nya.", contoh:"Input : 17 5\nOutput: Hasil = 3, Sisa = 2", tc:{inp:"17 5",nums:[3,2]}},
+ {t:"Operator", q:"Tulis program C yang membaca harga barang, lalu menampilkan harga setelah DISKON 10%.", contoh:"Input : 20000\nOutput: 18000", tc:{inp:"20000",nums:[18000]}},
+ {t:"Operator", q:"Tulis program C yang membaca alas dan tinggi segitiga, lalu menampilkan LUAS-nya (Luas = 0.5 * alas * tinggi).", contoh:"Input : 6 4\nOutput: 12", tc:{inp:"6 4",nums:[12]}},
+ {t:"Percabangan", q:"Tulis program C yang membaca sebuah bilangan bulat, lalu menampilkan apakah bilangan tersebut GANJIL atau GENAP.", contoh:"Input : 7\nOutput: Ganjil", tc:{inp:"7",text:["ganjil"]}},
+ {t:"Percabangan", q:"Tulis program C yang membaca sebuah bilangan, lalu menampilkan apakah bilangan tersebut POSITIF, NEGATIF, atau NOL.", contoh:"Input : -4\nOutput: Negatif", tc:{inp:"-4",text:["negatif"]}},
+ {t:"Percabangan", q:"Tulis program C yang membaca 3 bilangan, lalu menampilkan bilangan TERBESAR di antara ketiganya.", contoh:"Input : 4 9 6\nOutput: Terbesar = 9", tc:{inp:"4 9 6",nums:[9]}},
+ {t:"Percabangan", q:"Tulis program C yang membaca nilai (0-100), lalu menampilkan GRADE: A(>=80), B(>=70), C(>=60), D(<60).", contoh:"Input : 75\nOutput: B", tc:{inp:"75",text:["b"]}},
+ {t:"Percabangan", q:"Tulis program C yang membaca sebuah tahun, lalu menampilkan apakah tahun tersebut KABISAT atau bukan. (Kabisat: habis dibagi 4, kecuali abad yang tidak habis dibagi 400).", contoh:"Input : 2024\nOutput: Kabisat", tc:{inp:"2024",text:["kabisat"]}},
+ {t:"Percabangan", q:"Tulis program C yang membaca nilai mahasiswa, lalu menampilkan LULUS jika nilai >= 60 dan TIDAK LULUS jika kurang.", contoh:"Input : 55\nOutput: Tidak Lulus", tc:{inp:"55",text:["tidak"]}},
+ {t:"Percabangan (switch)", q:"Tulis program C yang membaca angka 1-7 lalu menampilkan NAMA HARI (1=Senin ... 7=Minggu) menggunakan switch-case.", contoh:"Input : 3\nOutput: Rabu", tc:{inp:"3",text:["rabu"]}},
+ {t:"Percabangan (switch)", q:"Tulis program C kalkulator sederhana: membaca dua bilangan dan satu operator (+ - * /), lalu menampilkan hasilnya menggunakan switch-case.", contoh:"Input : 6 + 4\nOutput: 10", tc:{inp:"6 + 4",nums:[10]}},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan bilangan 1 sampai n (satu baris, dipisah spasi).", contoh:"Input : 5\nOutput: 1 2 3 4 5", tc:{inp:"5",nums:[1,2,3,4,5]}},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan JUMLAH semua bilangan dari 1 sampai n.", contoh:"Input : 5\nOutput: 15", tc:{inp:"5",nums:[15]}},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan semua bilangan GENAP dari 1 sampai n.", contoh:"Input : 10\nOutput: 2 4 6 8 10", tc:{inp:"10",nums:[2,4,6,8,10]}},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan TABEL PERKALIAN n dari 1 sampai 10.", contoh:"Input : 3\nOutput: 3 6 9 ... 30", tc:{inp:"3",nums:[3,6,9,12,15,18,21,24,27,30]}},
+ {t:"Perulangan", q:"Tulis program C yang menghitung FAKTORIAL dari n menggunakan perulangan (bukan rekursi).", contoh:"Input : 5\nOutput: 120", tc:{inp:"5",nums:[120]}},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menampilkan bilangan dari n menurun sampai 1.", contoh:"Input : 5\nOutput: 5 4 3 2 1", tc:{inp:"5",nums:[5,4,3,2,1]}},
+ {t:"Perulangan", q:"Tulis program C yang membaca sebuah bilangan, lalu menghitung JUMLAH digit-digitnya.", contoh:"Input : 1234\nOutput: 10   (1+2+3+4)", tc:{inp:"1234",nums:[10]}},
+ {t:"Perulangan", q:"Tulis program C yang membaca bilangan n, lalu menghitung BERAPA BANYAK bilangan genap dari 1 sampai n.", contoh:"Input : 10\nOutput: 5", tc:{inp:"10",nums:[5]}},
+ {t:"Perulangan Bersarang", q:"Tulis program C yang membaca n, lalu menampilkan segitiga bintang (*) sebanyak n baris (baris ke-i berisi i bintang).", contoh:"Input : 3\nOutput:\n*\n**\n***", tc:null},
+ {t:"Perulangan Bersarang", q:"Tulis program C yang membaca n, lalu menampilkan matriks angka n x n yang semua selnya berisi angka baris-nya.", contoh:"Input : 3\nOutput:\n1 1 1\n2 2 2\n3 3 3", tc:{inp:"3",nums:[1,1,1,2,2,2,3,3,3]}},
+ {t:"Fungsi", q:"Tulis program C dengan sebuah FUNGSI luasPersegi(int s) yang mengembalikan luas persegi, lalu panggil dari main.", contoh:"Input : 4\nOutput: 16", tc:{inp:"4",nums:[16]}},
+ {t:"Fungsi", q:"Tulis program C dengan FUNGSI pangkat(int a, int b) yang mengembalikan a pangkat b, lalu tampilkan hasilnya.", contoh:"Input : 2 3\nOutput: 8", tc:{inp:"2 3",nums:[8]}},
+ {t:"Fungsi", q:"Tulis program C dengan FUNGSI yang menentukan apakah sebuah bilangan PRIMA atau bukan.", contoh:"Input : 7\nOutput: Prima", tc:{inp:"7",text:["prima"]}},
+ {t:"Fungsi", q:"Tulis program C dengan FUNGSI maksimum(int a, int b) yang mengembalikan nilai terbesar dari dua bilangan.", contoh:"Input : 5 9\nOutput: 9", tc:{inp:"5 9",nums:[9]}},
+ {t:"Rekursi", q:"Tulis program C yang menghitung FAKTORIAL dari n menggunakan fungsi REKURSIF.", contoh:"Input : 4\nOutput: 24", tc:{inp:"4",nums:[24]}},
+ {t:"Rekursi", q:"Tulis program C yang menampilkan bilangan FIBONACCI ke-n menggunakan rekursi (F0=0, F1=1).", contoh:"Input : 7\nOutput: 13", tc:{inp:"7",nums:[13]}},
+ {t:"Rekursi", q:"Tulis program C yang menghitung JUMLAH 1 sampai n menggunakan fungsi REKURSIF.", contoh:"Input : 5\nOutput: 15", tc:{inp:"5",nums:[15]}},
+ {t:"Rekursi", q:"Tulis program C yang menghitung a pangkat b menggunakan fungsi REKURSIF.", contoh:"Input : 2 4\nOutput: 16", tc:{inp:"2 4",nums:[16]}},
+ {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkan nilai TERBESAR-nya.", contoh:"Array : 3 9 1 7 5\nOutput: 9", tc:{inp:"",nums:[9]}},
+ {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkan JUMLAH dan RATA-RATA-nya.", contoh:"Array : 2 4 6 8 10\nOutput: Jumlah=30, Rata-rata=6", tc:{inp:"",nums:[30,6]}},
+ {t:"Array 1D", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu menampilkannya dalam urutan TERBALIK.", contoh:"Array : 1 2 3 4 5\nOutput: 5 4 3 2 1", tc:{inp:"",nums:[5,4,3,2,1]}},
+ {t:"Array & Searching", q:"Tulis program C yang menyimpan 5 bilangan dalam array, lalu MENCARI sebuah nilai (Linear Search) dan menampilkan indeksnya (atau 'tidak ada').", contoh:"Array : 4 8 15 16 23, cari 15\nOutput: Ditemukan di indeks 2", tc:{inp:"",nums:[2]}},
+ {t:"Array 2D", q:"Tulis program C yang menyimpan matriks 2x3, lalu menampilkan TRANSPOSE-nya (menjadi 3x2).", contoh:"Input : {{1,2,3},{4,5,6}}\nOutput:\n1 4\n2 5\n3 6", tc:{inp:"",nums:[1,4,2,5,3,6]}},
+ {t:"Sorting", q:"Tulis program C yang mengurutkan 5 bilangan dalam array dari KECIL ke BESAR (Bubble/Selection Sort).", contoh:"Array : 5 2 8 1 9\nOutput: 1 2 5 8 9", tc:{inp:"",nums:[1,2,5,8,9]}}
 ];
 const DURATION=60*60;
 
@@ -305,6 +305,52 @@ function sendResult(data){
       body:JSON.stringify(data)});
     return true;
   }catch(e){return false;}
+}
+
+// ============ AUTO-NILAI: jalankan kode C di browser (JSCPP) ============
+const PASS=60;
+const WORKER_SRC = [
+ 'var U=["https://cdn.jsdelivr.net/npm/jscpp/dist/JSCPP.es5.min.js","https://cdn.jsdelivr.net/npm/JSCPP/dist/JSCPP.es5.min.js","https://unpkg.com/jscpp/dist/JSCPP.es5.min.js"];',
+ 'for(var k=0;k<U.length;k++){ try{ importScripts(U[k]); if(typeof JSCPP!=="undefined") break; }catch(e){} }',
+ 'self.onmessage=function(e){',
+ '  var code=e.data.code, input=e.data.input||"", out="";',
+ '  if(typeof JSCPP==="undefined"){ self.postMessage({ok:false,err:"no-jscpp"}); return; }',
+ '  var config={stdio:{write:function(s){out+=s;}}, maxTimeout:3000};',
+ '  try{ JSCPP.run(code, input, config); self.postMessage({ok:true,out:out}); }',
+ '  catch(err){ self.postMessage({ok:false,out:out,err:String(err)}); }',
+ '};'
+].join("\n");
+function runCode(code,input,timeout){
+  return new Promise(function(resolve){
+    var w,done=false,timer;
+    function fin(res){ if(done)return; done=true; clearTimeout(timer); try{w.terminate();}catch(e){} resolve(res); }
+    try{ w=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:"application/javascript"}))); }
+    catch(e){ resolve({ok:false,err:"no-worker"}); return; }
+    timer=setTimeout(function(){ fin({ok:false,timeout:true}); }, timeout);
+    w.onmessage=function(ev){ fin(ev.data); };
+    w.onerror=function(){ fin({ok:false,err:"worker-error"}); };
+    w.postMessage({code:code,input:input});
+  });
+}
+function extractNums(s){ var m=(s||"").match(/-?\d+(?:\.\d+)?/g)||[]; return m.map(Number); }
+function cekNums(out,exp){
+  var got=extractNums(out), gi=0;
+  for(var i=0;i<exp.length;i++){
+    var found=false;
+    for(;gi<got.length;gi++){ if(Math.abs(got[gi]-exp[i])<0.05){found=true;gi++;break;} }
+    if(!found) return false;
+  }
+  return true;
+}
+function cekText(out,arr){ var lo=(out||"").toLowerCase(); return arr.every(function(t){return lo.indexOf(t.toLowerCase())>=0;}); }
+// menilai satu soal -> "benar" | "salah" | "manual"
+async function nilaiSoal(item,code){
+  if(!item.tc) return "manual";
+  var r=await runCode(code, item.tc.inp||"", 4000);
+  if(!r || !r.ok) return "manual";               // error/timeout/loop -> dicek manual
+  if(item.tc.nums) return cekNums(r.out,item.tc.nums)?"benar":"salah";
+  if(item.tc.text) return cekText(r.out,item.tc.text)?"benar":"salah";
+  return "manual";
 }
 
 let Q=[], answers=[], flags=[], cur=0, timeLeft=DURATION, timerId=null, finished=false;
@@ -541,41 +587,73 @@ $("finishBtn").onclick=()=>{
     {t:"Ya, Kumpulkan",cls:"",fn:()=>{hideModal();submit(false);}}
   ]);
 };
-function submit(auto){
+async function submit(auto){
   if(finished)return;finished=true;
   clearInterval(timerId);
   stopProctor();
-  const dijawabCount=Q.filter((_,i)=>dijawab(i)).length;
   $("exam").classList.add("hidden");
   $("result").classList.remove("hidden");
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   $("resWho").textContent=`${window._peserta.nama} · ${window._peserta.nim}`+(auto?"  (waktu habis — otomatis dikumpulkan)":"");
-  $("scorebox").className="scorebox pass";
-  $("scoreNum").textContent="✓";
-  $("verdict").textContent="Jawaban Terkumpul";
-  $("stDijawab").textContent=dijawabCount;
-  $("stTotal").textContent=Q.length;
-  $("stLanggar").textContent=PROCTOR.violations;
-  // kirim semua jawaban kode ke Google Sheet (satu paket)
-  const jawaban=Q.map((item,i)=>({no:i+1,soal:item.q,kode:answers[i]}));
+  $("scorebox").className="scorebox";
+  $("scoreNum").textContent="…";
+  $("verdict").textContent="Menilai jawaban…";
+  $("resSent").innerHTML='<span style="color:var(--muted)">Sedang menjalankan & menilai kode Anda, mohon tunggu…</span>';
+  window.scrollTo(0,0);
+
+  // nilai tiap soal
+  let benar=0,salah=0,manual=0;
+  const status=[];
+  for(let i=0;i<Q.length;i++){
+    let st;
+    if(!dijawab(i)){ st="kosong"; salah++; }
+    else {
+      st=await nilaiSoal(Q[i],answers[i]);
+      if(st==="benar") benar++; else if(st==="salah") salah++; else manual++;
+    }
+    status.push(st);
+  }
+  const ternilai=Q.length-manual;                       // soal yang bisa dinilai otomatis
+  const nilai = ternilai>0 ? Math.round(benar/ternilai*100) : 0;
+
+  if(ternilai===0){
+    $("scorebox").className="scorebox pass";
+    $("scoreNum").textContent="✓";
+    $("verdict").textContent="Jawaban Terkumpul";
+  } else {
+    const lulus=nilai>=PASS;
+    $("scorebox").className="scorebox "+(lulus?"pass":"fail");
+    $("scoreNum").textContent=nilai;
+    $("verdict").textContent=lulus?"LULUS":"TIDAK LULUS";
+  }
+  $("stBenar").textContent=benar;
+  $("stSalah").textContent=salah;
+  $("stManual").textContent=manual;
+
+  // kirim ke Google Sheet
+  const jawaban=Q.map((item,i)=>({no:i+1,soal:item.q,kode:answers[i],status:status[i]}));
   const sent=sendResult({tipe:"selesai",nama:window._peserta.nama,nim:window._peserta.nim,
-    dijawab:dijawabCount,total:Q.length,pelanggaran:PROCTOR.violations,
-    waktu:new Date().toLocaleString("id-ID"),jawaban:jawaban});
+    nilai:nilai,benar:benar,salah:salah,manual:manual,total:Q.length,
+    pelanggaran:PROCTOR.violations,waktu:new Date().toLocaleString("id-ID"),jawaban:jawaban});
   try{localStorage.setItem("uas_done_"+window._peserta.nim,"1");}catch(e){}
   if(SHEET_URL){
-    $("resSent").innerHTML = sent
-      ? '<span style="color:var(--ok)">✓ Jawaban telah dikirim ke dosen. Nilai akan diumumkan kemudian.</span>'
-      : '<span style="color:var(--warn)">Jawaban gagal dikirim — laporkan ke pengawas.</span>';
+    $("resSent").innerHTML = (sent?'<span style="color:var(--ok)">✓ Nilai & jawaban terkirim ke dosen.</span>':'<span style="color:var(--warn)">Gagal terkirim — laporkan ke pengawas.</span>')
+      + (manual>0?' <span style="color:var(--muted)">('+manual+' soal perlu diperiksa dosen.)</span>':'');
   }
+
   const r=$("review");r.innerHTML="";
   Q.forEach((item,i)=>{
+    const st=status[i];
+    const tagCls=st==="benar"?"c":(st==="salah"?"w":"n");
+    const tagTxt=st==="benar"?"Benar":(st==="salah"?"Salah":(st==="kosong"?"Kosong":"Perlu dicek"));
     const div=document.createElement("div");div.className="rev";
-    const h=document.createElement("div");h.className="rq";h.textContent=(i+1)+". "+item.q;
-    const tp=document.createElement("div");tp.className="rtopik";tp.textContent=item.t;
+    const h=document.createElement("div");h.className="rq";
+    const tag=document.createElement("span");tag.className="tag "+tagCls;tag.textContent=tagTxt;
+    h.appendChild(tag);h.appendChild(document.createTextNode((i+1)+". "+item.q));
+    const tp=document.createElement("div");tp.className="rtopik";tp.textContent=item.t+(item.contoh?("  ·  "+item.contoh.replace(/\n/g," ")):"");
     const pre=document.createElement("pre");pre.className="code";pre.textContent=answers[i];
     div.appendChild(h);div.appendChild(tp);div.appendChild(pre);r.appendChild(div);
   });
-  window.scrollTo(0,0);
 }
 $("restartBtn").onclick=()=>location.reload();
 
