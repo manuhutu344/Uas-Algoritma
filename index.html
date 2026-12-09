@@ -210,8 +210,9 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
 </div>
 <div id="blockOverlay" class="hidden">
   <div class="ic">🚫</div>
-  <h2>Soal Disembunyikan</h2>
+  <h2 id="blockTitle">Soal Disembunyikan</h2>
   <p id="blockMsg">Terdeteksi lebih dari satu orang di depan kamera. Soal akan muncul kembali saat hanya ada Anda.</p>
+  <button class="btn" id="reCamBtn" style="margin-top:18px;display:none">Aktifkan Kamera Lagi</button>
 </div>
 <div id="warnBanner"></div>
 
@@ -222,6 +223,7 @@ pre.code{font-family:var(--mono);background:var(--tint);padding:12px 14px;border
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js"></script>
 <script>
 // ---------- BANK SOAL (dipetakan ke RPS per pertemuan) ----------
 // t = topik/pertemuan ; o = opsi ; a = indeks jawaban benar (sebelum diacak)
@@ -317,7 +319,17 @@ $("startBtn").onclick=()=>{
       $("startErr").textContent="NIM ini sudah pernah mengikuti UAS. Tidak dapat mengulang.";
       return;
     }
-    mulaiUjian(p);
+    $("startErr").style.color="var(--muted)";
+    $("startErr").textContent="Mengaktifkan kamera pengawas… klik \"Izinkan\" saat diminta.";
+    aktifkanProctor(function(ok,pesan){
+      if(!ok){
+        $("startBtn").disabled=false;
+        $("startErr").style.color="";
+        $("startErr").textContent=pesan;
+        return;
+      }
+      mulaiUjian(p);
+    });
   });
 };
 function mulaiUjian(p){
@@ -326,45 +338,101 @@ function mulaiUjian(p){
   window._peserta={nama:p.nama,nim:p.nim};
   $("start").classList.add("hidden");
   $("exam").classList.remove("hidden");
+  $("cam").classList.remove("hidden");
   buildGrid(); render(); startTimer();
   tryFullscreen();
-  initProctor();
+  PROCTOR.running=true;
+  setCamStatus("Pengawasan aktif","");
+  detectLoop();
 }
 
 // ================= PENGAWASAN KAMERA (AI PROCTOR) =================
-const PROCTOR={model:null,stream:null,violations:0,lastLog:0,hidden:false,running:false};
+const PROCTOR={model:null,face:null,stream:null,violations:0,lastLog:0,blockReason:null,running:false,faceMiss:0};
 function setCamStatus(t,cls){var s=$("camStatus");if(s){s.textContent=t;s.className=cls||"";}}
-async function initProctor(){
-  $("cam").classList.remove("hidden");
-  setCamStatus("Mengaktifkan kamera…","");
+function matikanStream(){ if(PROCTOR.stream){PROCTOR.stream.getTracks().forEach(t=>t.stop());PROCTOR.stream=null;} }
+
+// aktifkan kamera + model SEBELUM ujian; cb(true) jika siap, cb(false,pesan) jika gagal
+async function aktifkanProctor(cb){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    cb(false,"Perangkat/browser ini tidak mendukung kamera. Ujian tidak dapat dimulai.");return;
+  }
+  try{
+    PROCTOR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  }catch(e){
+    cb(false,"Kamera wajib aktif untuk mengikuti ujian. Izinkan akses kamera, lalu klik Mulai lagi.");return;
+  }
+  $("camVideo").srcObject=PROCTOR.stream;
+  if(typeof cocoSsd==="undefined"||typeof blazeface==="undefined"){ matikanStream(); cb(false,"Pengawas kamera gagal dimuat. Periksa koneksi internet lalu coba lagi.");return; }
+  try{
+    if(!PROCTOR.model) PROCTOR.model=await cocoSsd.load();
+    if(!PROCTOR.face) PROCTOR.face=await blazeface.load();
+  }catch(e){ matikanStream(); cb(false,"Pengawas kamera gagal dimuat. Periksa koneksi internet lalu coba lagi.");return; }
+  PROCTOR.stream.getVideoTracks().forEach(tr=>{tr.onended=kameraMati;});
+  cb(true);
+}
+
+async function detectLoop(){
+  if(finished||!PROCTOR.running)return;
+  var v=$("camVideo");
+  var kameraHidup = PROCTOR.stream && PROCTOR.stream.active && v && v.readyState>=2;
+  if(!kameraHidup){ showBlock("kamera"); setCamStatus("Kamera mati","bad"); setTimeout(detectLoop,1500); return; }
+  try{
+    var preds=await PROCTOR.model.detect(v);
+    var persons=preds.filter(p=>p.class==="person"&&p.score>0.55);
+    var phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.45);
+    var faces=await PROCTOR.face.estimateFaces(v,false);
+
+    if(phones.length>0){ laporPelanggaran("Menggunakan HP / mengarahkan HP ke layar"); }
+
+    // analisa wajah
+    var noFace=false, menoleh=false;
+    if(!faces || faces.length===0){ PROCTOR.faceMiss++; if(PROCTOR.faceMiss>=2) noFace=true; }
+    else {
+      PROCTOR.faceMiss=0;
+      var lm=faces[0].landmarks; // 0 mata-kanan,1 mata-kiri,2 hidung
+      if(lm && lm.length>=3){
+        var reye=lm[0], leye=lm[1], nose=lm[2];
+        var eyeMidX=(reye[0]+leye[0])/2;
+        var eyeDist=Math.abs(leye[0]-reye[0])||1;
+        if(Math.abs((nose[0]-eyeMidX)/eyeDist)>0.45) menoleh=true;
+      }
+    }
+
+    // prioritas blokir
+    if(persons.length>=2){ showBlock("orang"); setCamStatus("Terdeteksi "+persons.length+" orang","warn"); }
+    else if(noFace){ showBlock("nowajah"); setCamStatus("Wajah tidak terdeteksi","warn"); }
+    else if(menoleh){ showBlock("menoleh"); setCamStatus("Wajah menoleh","warn"); }
+    else { showBlock(null); setCamStatus(phones.length>0?"Terdeteksi HP!":"Pengawasan aktif",phones.length>0?"bad":""); }
+  }catch(e){}
+  setTimeout(detectLoop,1500);
+}
+
+function kameraMati(){ matikanStream(); if(!finished){ showBlock("kamera"); setCamStatus("Kamera mati","bad"); } }
+
+function showBlock(reason){
+  if(reason===PROCTOR.blockReason)return; PROCTOR.blockReason=reason;
+  var ov=$("blockOverlay");
+  if(!reason){ ov.classList.add("hidden"); return; }
+  var t,m,showRe=false;
+  if(reason==="orang"){ t="Soal Disembunyikan"; m="Terdeteksi lebih dari satu orang di depan kamera. Soal akan muncul kembali saat hanya ada Anda."; }
+  else if(reason==="nowajah"){ t="Wajah Tidak Terdeteksi"; m="Posisikan wajah Anda di depan kamera. Soal akan muncul kembali saat wajah terlihat jelas."; }
+  else if(reason==="menoleh"){ t="Hadap ke Layar"; m="Terdeteksi Anda memalingkan wajah. Hadapkan wajah lurus ke kamera untuk melanjutkan."; }
+  else { t="Kamera Nonaktif"; m="Kamera pengawas mati. Anda tidak dapat mengerjakan soal sampai kamera diaktifkan kembali."; showRe=true; }
+  $("blockTitle").textContent=t; $("blockMsg").textContent=m;
+  $("reCamBtn").style.display=showRe?"inline-block":"none";
+  ov.classList.remove("hidden");
+}
+
+async function reCam(){
   try{
     PROCTOR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
     $("camVideo").srcObject=PROCTOR.stream;
-  }catch(e){ setCamStatus("Kamera tidak aktif","bad"); return; }
-  try{
-    setCamStatus("Memuat pengawas…","");
-    PROCTOR.model=await cocoSsd.load();
-    PROCTOR.running=true;
+    PROCTOR.stream.getVideoTracks().forEach(tr=>{tr.onended=kameraMati;});
+    PROCTOR.blockReason="reset"; showBlock(null);
     setCamStatus("Pengawasan aktif","");
-    detectLoop();
-  }catch(e){ setCamStatus("Model gagal dimuat","bad"); }
+  }catch(e){ setCamStatus("Kamera masih mati","bad"); }
 }
-async function detectLoop(){
-  if(finished||!PROCTOR.running){return;}
-  var v=$("camVideo");
-  if(PROCTOR.model && v && v.readyState>=2){
-    try{
-      var preds=await PROCTOR.model.detect(v);
-      var persons=preds.filter(p=>p.class==="person"&&p.score>0.55);
-      var phones=preds.filter(p=>p.class==="cell phone"&&p.score>0.45);
-      if(persons.length>=2){ hideSoal(true); setCamStatus("Terdeteksi "+persons.length+" orang","warn"); }
-      else { hideSoal(false); if(phones.length===0) setCamStatus("Pengawasan aktif",""); }
-      if(phones.length>0){ setCamStatus("Terdeteksi HP!","bad"); laporPelanggaran("Menggunakan HP / mengarahkan HP ke layar"); }
-    }catch(e){}
-  }
-  setTimeout(detectLoop,1500);
-}
-function hideSoal(v){ if(v===PROCTOR.hidden)return; PROCTOR.hidden=v; $("blockOverlay").classList.toggle("hidden",!v); }
+
 var warnTimer=null;
 function showWarn(t){var b=$("warnBanner");b.textContent=t;b.style.display="block";clearTimeout(warnTimer);warnTimer=setTimeout(()=>{b.style.display="none";},4500);}
 function laporPelanggaran(jenis){
@@ -375,7 +443,8 @@ function laporPelanggaran(jenis){
   sendResult({tipe:"pelanggaran",nama:window._peserta.nama,nim:window._peserta.nim,
     jenis:jenis,waktu:new Date().toLocaleString("id-ID")});
 }
-function stopProctor(){ PROCTOR.running=false; if(PROCTOR.stream){PROCTOR.stream.getTracks().forEach(t=>t.stop());} $("cam").classList.add("hidden"); hideSoal(false); }
+function stopProctor(){ PROCTOR.running=false; matikanStream(); $("cam").classList.add("hidden"); var ov=$("blockOverlay"); if(ov)ov.classList.add("hidden"); }
+$("reCamBtn").onclick=reCam;
 // cek ke Google Sheet (via JSONP) apakah NIM sudah pernah ujian
 function cekSudahUjian(nim,cb){
   try{ if(localStorage.getItem("uas_done_"+nim)){cb(true);return;} }catch(e){}
