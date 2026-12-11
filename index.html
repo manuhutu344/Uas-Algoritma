@@ -299,12 +299,41 @@ const DURATION=60*60;
 // Hanya nama + NIM yang terdaftar di sini yang boleh masuk.
 // Tambahkan mahasiswa lain dengan menyalin satu baris {nama:"...", nim:"..."}.
 const PESERTA = [
-  {nama:"Fernando", nim:"201765010"}
-  // ,{nama:"Nama Mahasiswa", nim:"NIM"}
+  {nama:"MARIA LALIN", nim:"202352022"},
+  {nama:"JEMBRIS JENER NAA", nim:"202452025"},
+  {nama:"DINDA RAYA AZZAHRA", nim:"202452041"},
+  {nama:"MAX JHON BONAI", nim:"202452052"},
+  {nama:"GLORY MORGEN WIOR WIHYAWARI", nim:"202452055"},
+  {nama:"VITA KARISMATUL KHOFIFAH", nim:"202652005"},
+  {nama:"CICIN ENGLINA MARPAUNG", nim:"202652011"},
+  {nama:"DIANA YULIANA PARIARIBO", nim:"202652018"},
+  {nama:"TRI MULYONO", nim:"202652020"},
+  {nama:"DABRIS MANNABRIS STEVANUS RUMBIAK", nim:"202652021"},
+  {nama:"HENNY YULANDA SAMBER", nim:"202652023"},
+  {nama:"MICHAEL CHANLE SALENDA", nim:"202652024"},
+  {nama:"JHON KALVIN HEIPON", nim:"202652025"},
+  {nama:"STEFEN BOSIRA BOMOI", nim:"202652026"},
+  {nama:"CHRISTIANO VERONIKO PIET RONSUMBRE", nim:"202652027"},
+  {nama:"JUVITA CHATERINA LAYABA", nim:"202652030"},
+  {nama:"KHASAN ADI ALAMSYAH", nim:"202652031"},
+  {nama:"MARSELA RANTEUMA", nim:"202652033"},
+  {nama:"TUAN YUNRY GABRIEL SANDA", nim:"202652034"},
+  {nama:"ELISON WENDA", nim:"202652038"},
+  {nama:"DIMAS SAPUTRA KOCU", nim:"202652039"},
+  {nama:"YURLENS ARONGGEAR", nim:"202652040"},
+  {nama:"NAZARIO ALFONSUS JAMCO", nim:"202652041"},
+  {nama:"CHERIST RUMPARMPAM", nim:"202652042"},
+  {nama:"LAURA YUNES ROSMINA MARYEN", nim:"202652043"},
+  {nama:"YUNITA LURUK", nim:"202352028"},
+  {nama:"ANGGA ADI WIJAYA", nim:"202352052"},
+  {nama:"HIZKIA AHMAD WAHID", nim:"202452007"},
+  {nama:"GRACE MARJONES TESSALONIKA AIRORI", nim:"202552026"},
+  {nama:"AUREL LIANA PUTRI FONATABA", nim:"202652035"},
+  {nama:"FABIAN RUMBRAWER", nim:"202652044"}
 ];
-function norm(s){return s.trim().replace(/\s+/g," ").toLowerCase();}
+// login berdasarkan NIM (nama diambil dari daftar, tahan salah ketik nama)
 function cariPeserta(nama,nim){
-  return PESERTA.find(p => p.nim===nim.trim() && norm(p.nama)===norm(nama)) || null;
+  return PESERTA.find(p => p.nim===nim.trim()) || null;
 }
 
 // ====== PENGUMPULAN NILAI OTOMATIS ======
